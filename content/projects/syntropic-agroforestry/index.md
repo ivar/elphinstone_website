@@ -19,6 +19,8 @@ intention:
   - "We're documenting soil health, canopy development, and yield over time — with the goal of sharing open-source growing guides for the Salish Sea bioregion."
 # Open tasks from tasks.elphinstone.farm shown under "Next tasks" (see scripts/fetch-tasks.mjs).
 openproject: ["syntropic-food-forest-1", {"project": "orchard-and-food-forest-systems", "match": "food forest"}]
+# Semble collections whose links are listed under "From our bookmarks" (see scripts/fetch-bookmarks.mjs).
+semble: ["syntropic agriculture"]
 learnTitle: "The idea behind it"
 
 # ── Progress updates ──────────────────────────────────────────

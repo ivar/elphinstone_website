@@ -74,6 +74,12 @@ By default the photo is the Sunshine Coast Regional District's 2024 aerial photo
 
 `/projects/species/` lists every species recorded on [iNaturalist](https://www.inaturalist.org/) inside the property boundary (`data/property_boundary.json`). `npm run build` refreshes it; `npm run species` refreshes just the data file, `data/species.json`. That file is committed so the page still builds if iNaturalist is unreachable. To add a species, post an observation on iNaturalist from the property; it appears after the next build once it is identified to species.
 
+### Bookmarks
+
+Project pages can list links saved in our [Semble](https://semble.so/) collections. Add the collection names to the page's front matter, e.g. `semble: ["bc wetlands", "natural pond"]`; each collection becomes a short list under "From our bookmarks", and a collection with more than five links shows the first five with a "Show more" button. `npm run build` refreshes the lists; `npm run bookmarks` refreshes just the data file, `data/bookmarks.json`. Both need a Semble API key as `SEMBLE_API_KEY`, in the environment or in `.env.local`; without one the committed file is used as is. **Before pushing to production, run `npm run bookmarks` and commit `data/bookmarks.json`.** The production build has no Semble key, so it publishes whatever was last committed.
+
+A link's title comes from the page it points to; where Semble captured none (PDFs, mostly), the note on the card is used instead, so a short note on the card is the way to fix an odd-looking title.
+
 ### Password-protected course
 
 The Home Power Basics course at `/projects/agrivoltaics-and-power/home-power-basics/` asks for a password. This is to stop casual browsing, not to keep a secret: the readable course is in this repository.

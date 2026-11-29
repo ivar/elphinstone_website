@@ -9,6 +9,8 @@ summary: "A working space for agritech, dweb, and solarpunk projects — with go
 intention:
   - "Designed for small teams and solo practitioners who want to work somewhere that isn't a city."
   - "We're figuring out the model: residencies, memberships, or project-based hosting. Reach out if you have ideas."
+# Semble collections whose links are listed under "From our bookmarks" (see scripts/fetch-bookmarks.mjs).
+semble: ["open farm &  appropriate tech", "solarpunk", "decentralized web"]
 learnTitle: "What we mean by it"
 involve: "Have ideas about residencies, memberships or project hosting? We'd love to hear them."
 updates: []

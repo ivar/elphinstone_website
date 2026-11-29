@@ -1,0 +1,248 @@
+{
+  "agrivoltaics-and-power": [
+    {
+      "name": "Agrivoltaics",
+      "links": [
+        {
+          "title": "Sheep grazing in solar fields offers farmers economic, ecological gains | Cornell Chronicle",
+          "url": "https://news.cornell.edu/stories/2026/10/sheep-grazing-solar-fields-offers-farmers-economic-ecological-gains",
+          "site": "Cornell Chronicle",
+          "note": "Sheep and solar"
+        }
+      ]
+    },
+    {
+      "name": "Energy",
+      "links": [
+        {
+          "title": "Welcome - System Advisor Model - SAM",
+          "url": "https://sam.nlr.gov/",
+          "site": "sam.nlr.gov",
+          "note": "AM can model many types of power generation systems: Photovoltaic systems Battery storage Concentrating Solar Wind power Marine energy wave and tidal systems Solar water heating Fuel cells Geothermal power generation Biomass combustion for power generation High concentration photovoltaic systems"
+        }
+      ],
+      "description": "power and energy"
+    }
+  ],
+  "blueberry-farm": [
+    {
+      "name": "Blueberry",
+      "links": [
+        {
+          "title": "Mummy berry pseudosclerotia survive for several years",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10520248/",
+          "site": "Frontiers in Plant Science"
+        }
+      ]
+    }
+  ],
+  "collaborative-workspace": [
+    {
+      "name": "Open farm & appropriate tech",
+      "links": [
+        {
+          "title": "Data Governance for Sustainable Digital Food Systems | DigiFood",
+          "url": "https://digifoodproject.org/",
+          "site": "DigiFood"
+        },
+        {
+          "title": "Welcome to Farm Hack | FarmHack",
+          "url": "https://farmhack.org/",
+          "site": "farmhack.org"
+        },
+        {
+          "title": "About | Open Source Ecology",
+          "url": "https://www.opensourceecology.org/about-overview/",
+          "site": "Open Source Ecology"
+        },
+        {
+          "title": "Open Sustainable Technology",
+          "url": "https://opensustain.tech/",
+          "site": "opensustain.tech"
+        }
+      ],
+      "description": "Collection of open source technologies with a focus on regenerative, appropriate, sustainable offerings - especially related to farming and food."
+    },
+    {
+      "name": "Solarpunk",
+      "links": [
+        {
+          "title": "A Solarpunk Manifesto",
+          "url": "https://theanarchistlibrary.org/library/the-solarpunk-community-a-solarpunk-manifesto",
+          "site": "Anarchist Library",
+          "note": "Yet another solarpunk manifesto"
+        },
+        {
+          "title": "A Solarpunk Manifesto",
+          "url": "https://theanarchistlibrary.org/library/william-joseph-gillam-a-solarpunk-manifesto",
+          "site": "Anarchist Library",
+          "note": "Yet another solarpunk manifesto"
+        },
+        {
+          "title": "Adversarial Fashion Confronts Surveillance Norms",
+          "url": "https://spectrum.ieee.org/adversarial-fashion",
+          "site": "IEEE Spectrum"
+        },
+        {
+          "title": "Solarpunk Is Gen Z's Future",
+          "url": "https://www.youtube.com/watch?v=9YiBEXoP_p4",
+          "site": "YouTube"
+        }
+      ],
+      "description": "history, advocacy, study of the solarpunk aesthetic"
+    },
+    {
+      "name": "Decentralized web",
+      "links": [
+        {
+          "title": "Weave",
+          "url": "https://www.projectweave.tech/",
+          "site": "projectweave.tech",
+          "note": "A trust layer for the internet that I can get behind."
+        },
+        {
+          "title": "ATmosphereConf 2026",
+          "url": "https://atmosphereconf.org/event/OD6Gd0A",
+          "site": "atmosphereconf.org"
+        },
+        {
+          "title": "Home of an excellent blog and resources for decentralization",
+          "url": "https://muni.town/",
+          "site": "muni.town"
+        }
+      ]
+    }
+  ],
+  "organic-market-garden": [
+    {
+      "name": "Small farm resources",
+      "links": [
+        {
+          "title": "Ensemble Scientific | Smart Irrigation for Modern Farms",
+          "url": "https://www.esci.io/",
+          "site": "Ensemble Scientific"
+        },
+        {
+          "title": "We started a farming club. Why you should start one too",
+          "url": "https://www.resilience.org/stories/2026-08-28/we-started-a-farming-club-why-you-should-start-one-too/",
+          "site": "resilience",
+          "note": "Farm club business model discussion"
+        },
+        {
+          "title": "Welcome to Farm Hack | FarmHack",
+          "url": "https://farmhack.org/",
+          "site": "farmhack.org"
+        },
+        {
+          "title": "Our full video on the American billionaire buy-out of BC farmland 🚨",
+          "url": "https://www.youtube.com/watch?v=T_PM0Aeu2g8",
+          "site": "YouTube",
+          "note": "3 minute video on the ownership of BC farmland by American billionaires. Raises issues of food sovereignty, foreign control of food supply"
+        },
+        {
+          "title": "OpenMower — Open Source RTK GPS Robotic Mower",
+          "url": "https://openmower.de/",
+          "site": "openmower.de"
+        },
+        {
+          "title": "The Food Surplus Network",
+          "url": "https://foodmesh.ca/join-the-network",
+          "site": "foodmesh.ca",
+          "note": "Waste food distribution for farm animals & compost"
+        }
+      ],
+      "description": "Programs and resources for small scale farming"
+    },
+    {
+      "name": "Food processing and storage",
+      "links": [
+        {
+          "title": "Grimgrains",
+          "url": "https://grimgrains.com/site/lactofermentation.html#weck",
+          "site": "grimgrains.com",
+          "note": "100 rabbits lactofermentation page - woot!"
+        }
+      ]
+    }
+  ],
+  "permaculture-plant-nursery": [
+    {
+      "name": "Plant selection and marketing",
+      "links": [
+        {
+          "title": "Beneficial Plant Research Association",
+          "url": "https://www.bpra.org/",
+          "site": "bpra.org"
+        }
+      ],
+      "description": "Exotic plant ideas for small scale specialty farming. Food forests, medicinals, unusual crops"
+    },
+    {
+      "name": "Indigenous agriculture",
+      "links": [
+        {
+          "title": "Sciencedirect.com/science/article/abs/pii/S0031942218300025",
+          "url": "https://www.sciencedirect.com/science/article/abs/pii/S0031942218300025?via=ihub",
+          "site": "sciencedirect.com"
+        },
+        {
+          "title": "Uvic.ca/news/archive/topics/2018 salal-berries-constabel news",
+          "url": "https://www.uvic.ca/news/archive/topics/2018%20salal-berries-constabel%20news",
+          "site": "uvic.ca"
+        },
+        {
+          "title": "Swidden Agriculture and Forest Ecosystem Dynamics | Forest Ecosystems | Forestry Sciences | Applied sciences | Topics | Nature Index",
+          "url": "https://www.nature.com/nature-index/topics/l4/swidden-agriculture-and-forest-ecosystem-dynamics",
+          "site": "NatureIndex"
+        }
+      ]
+    }
+  ],
+  "syntropic-agroforestry": [
+    {
+      "name": "Syntropic agriculture",
+      "links": [
+        {
+          "title": "Cold Climate Syntropic Agriculture — Propagate",
+          "url": "https://www.propagateag.com/blog/2022/6/14/cold-climate-syntropic-agriculture",
+          "site": "Propagate"
+        }
+      ]
+    }
+  ],
+  "wetland-agriculture": [
+    {
+      "name": "BC wetlands",
+      "links": [
+        {
+          "title": "Experience",
+          "url": "https://experience.arcgis.com/experience/a53797480c7b428daa1ef57ee5305d82",
+          "site": "experience.arcgis.com",
+          "note": "BC Wetlands Explorer Tool BC Government data aggregation and exploration tool"
+        },
+        {
+          "title": "British Columbia Wetland Identification and Delineation Manual. Draft Standard for Field Testing",
+          "url": "https://www2.gov.bc.ca/assets/gov/environment/natural-resource-stewardship/nr-laws-policy/risc/bc_wetland_id_and_delineation_manual.pdf",
+          "site": "www2.gov.bc.ca"
+        },
+        {
+          "title": "Requirements and Best Management Practices for Making Changes In and About A Stream in British Columbia",
+          "url": "https://www2.gov.bc.ca/assets/gov/environment/air-land-water/water/working-around-water/wsa-cias-requirements-bmps.pdf",
+          "site": "www2.gov.bc.ca"
+        }
+      ],
+      "description": "Resources concerning wetland agriculture, restoration, legalities (specifically for the BC governance context)"
+    },
+    {
+      "name": "Natural pond",
+      "links": [
+        {
+          "title": "Our 8-Step Pond Care Process — Mountain Ponds",
+          "url": "https://www.mountainponds.com/our-8-steps",
+          "site": "Mountain Ponds",
+          "note": "Maintenance procedure for natural pond"
+        }
+      ]
+    }
+  ]
+}

@@ -19,6 +19,8 @@ location:
 #   - "Why we're doing this."
 # Open tasks from tasks.elphinstone.farm shown under "Next tasks" (see scripts/fetch-tasks.mjs).
 openproject: ["outdoor-market-garden"]
+# Semble collections whose links are listed under "From our bookmarks" (see scripts/fetch-bookmarks.mjs).
+semble: ["small farm resources", "food processing and storage"]
 learnTitle: "The idea behind it"
 # updates: see the example format in syntropic-agroforestry/index.md
 updates: []

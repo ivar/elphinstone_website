@@ -10,6 +10,8 @@ summary: "Propagating indigenous and high utility species for restoration, edibl
 # coverAlt: ""
 intention:
   - "Current focus: starting Oregon grape selection"
+# Semble collections whose links are listed under "From our bookmarks" (see scripts/fetch-bookmarks.mjs).
+semble: ["Plant selection and marketing", "Indigenous agriculture"]
 learnTitle: "Why a nursery?"
 involve: "Looking for enthusiasitc gardeners and plant breeders to help develop our nursery."
 # Progress updates, shown newest first on the page (order here doesn't matter).

@@ -22,6 +22,8 @@ courses:
     text: "A light course I created with an LLM to help me understand domestic and farm electricity - what the numbers mean, how panels and wiring are organised, how much load a house can carry, where solar, wind and water fit, and how to look after batteries and jump start a tractor."	
     url: "/projects/agrivoltaics-and-power/home-power-basics/"
     locked: true   # the page asks for a password (see scripts/encrypt-course.mjs)
+# Semble collections whose links are listed under "From our bookmarks" (see scripts/fetch-bookmarks.mjs).
+semble: ["agrivoltaics", "energy"]
 learnTitle: "The idea behind it"
 # updates: see the example format in syntropic-agroforestry/index.md
 updates: []

@@ -24,6 +24,7 @@ intention:
 #     locked: true   # optional: label the card as password protected (see scripts/encrypt-course.mjs)
 # openproject: ["project-identifier"]   # optional: show this OpenProject project's open tasks under "Next tasks" (subprojects included)
 # tasksMatch: "apple"                   # optional: only tasks whose title matches; tasksExclude does the opposite
+# semble: ["collection name"]            # optional: list the links saved in these Semble collections under "From our bookmarks"
 learnTitle: "The idea behind it"
 # involve: "Optional custom text for the Get involved box."
 updates: []

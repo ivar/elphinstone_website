@@ -1,0 +1,6 @@
+{{- /* One saved link in a project page's "From our bookmarks" list. Expects {title, url, site, note}. */ -}}
+<li class="px-5 py-3">
+  <a href="{{ .url }}" target="_blank" rel="noopener" class="font-semibold text-primary underline underline-offset-4 wrap-break-word">{{ .title }}</a>
+  <span class="text-sm opacity-70 whitespace-nowrap">· {{ .site }}</span>
+  {{ with .note }}<p class="text-sm mt-1">{{ . }}</p>{{ end }}
+</li>
