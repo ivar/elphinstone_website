@@ -23,6 +23,14 @@
 @theme {
   --font-sans: "Nunito Variable", sans-serif;
   --font-serif: "Fraunces Variable", serif;
+  /* Harvest Share pages */
+  --color-forest: #244333;
+  --color-cream: #f8f4e9;
+}
+
+/* Blocks the Harvest Share script hides must stay hidden even when a class sets `display`. */
+[data-hs-show][hidden] {
+  display: none !important;
 }
 
 html {

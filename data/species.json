@@ -1,11 +1,11 @@
 {
-  "updated": "2026-11-14",
-  "observations": 137,
+  "updated": "2026-11-30",
+  "observations": 138,
   "observers": [
     {
       "login": "ivarv",
       "name": "Ivar V.",
-      "observations": 128
+      "observations": 129
     },
     {
       "login": "matthew1449",
@@ -412,14 +412,30 @@
       "common_name": "Purple foxglove",
       "group": "Plants",
       "introduced": true,
-      "observations": 2,
+      "observations": 3,
       "confirmed": true,
       "first_observed": "2025-09-30",
-      "last_observed": "2026-11-05",
+      "last_observed": "2026-11-15",
       "photo": {
-        "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/760781949/medium.jpg",
+        "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/764854865/medium.jpg",
         "credit": "Ivar V., CC BY-NC",
-        "observation": "https://www.inaturalist.org/observations/413366486"
+        "observation": "https://www.inaturalist.org/observations/415377749"
+      }
+    },
+    {
+      "id": 56034,
+      "name": "Alnus rubra",
+      "common_name": "Red Alder",
+      "group": "Plants",
+      "introduced": false,
+      "observations": 1,
+      "confirmed": true,
+      "first_observed": "2026-11-15",
+      "last_observed": "2026-11-15",
+      "photo": {
+        "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/764854781/medium.jpg",
+        "credit": "Ivar V., CC BY-NC",
+        "observation": "https://www.inaturalist.org/observations/415377716"
       }
     },
     {
@@ -820,22 +836,6 @@
         "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/590755116/medium.jpg",
         "credit": "Ivar V., CC BY-NC",
         "observation": "https://www.inaturalist.org/observations/326204277"
-      }
-    },
-    {
-      "id": 496850,
-      "name": "Amanita aprica",
-      "common_name": "Sunshine Amanita",
-      "group": "Fungi & lichens",
-      "introduced": false,
-      "observations": 1,
-      "confirmed": false,
-      "first_observed": "2026-10-31",
-      "last_observed": "2026-10-31",
-      "photo": {
-        "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/758339307/medium.jpg",
-        "credit": "Ivar V., CC BY-NC",
-        "observation": "https://www.inaturalist.org/observations/412158687"
       }
     },
     {
@@ -1321,7 +1321,7 @@
     {
       "id": 1510820,
       "name": "Ancistrocerus capra",
-      "common_name": "Lobed mason wasp",
+      "common_name": "Lobed Mason Wasp",
       "group": "Insects",
       "introduced": false,
       "observations": 1,
@@ -1348,22 +1348,6 @@
         "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/581387345/medium.jpg",
         "credit": "Ivar V., CC BY-NC",
         "observation": "https://www.inaturalist.org/observations/321468970"
-      }
-    },
-    {
-      "id": 366571,
-      "name": "Nabis roseipennis",
-      "common_name": null,
-      "group": "Insects",
-      "introduced": false,
-      "observations": 1,
-      "confirmed": false,
-      "first_observed": "2025-10-17",
-      "last_observed": "2025-10-17",
-      "photo": {
-        "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/581440383/medium.jpg",
-        "credit": "Ivar V., CC BY-NC",
-        "observation": "https://www.inaturalist.org/observations/321496357"
       }
     },
     {
@@ -1412,6 +1396,22 @@
         "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/681159740/medium.jpg",
         "credit": "Ivar V., CC BY-NC",
         "observation": "https://www.inaturalist.org/observations/372749123"
+      }
+    },
+    {
+      "id": 366571,
+      "name": "Nabis roseipennis",
+      "common_name": "Sculpted Damsel Bug",
+      "group": "Insects",
+      "introduced": false,
+      "observations": 1,
+      "confirmed": false,
+      "first_observed": "2025-10-17",
+      "last_observed": "2025-10-17",
+      "photo": {
+        "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/581440383/medium.jpg",
+        "credit": "Ivar V., CC BY-NC",
+        "observation": "https://www.inaturalist.org/observations/321496357"
       }
     },
     {

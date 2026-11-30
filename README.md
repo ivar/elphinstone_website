@@ -93,3 +93,62 @@ After editing the course, run `npm run course` and commit both files. To change 
 ### Next tasks
 
 Project pages can list their open tasks from our task tracker, [OpenProject](https://tasks.elphinstone.farm). Add the tracker project's identifier (the last part of its URL) to the page's front matter, e.g. `openproject: ["blueberry-fields"]`; subprojects are included. `tasksMatch: "apple"` keeps only tasks whose title matches, `tasksExclude` drops them. `npm run build` refreshes the lists; `npm run tasks` refreshes just the data file, `data/tasks.json`. Both need an OpenProject API token as `OPENPROJECT_TOKEN`, in the environment or in a `.env.local` file; without one the committed file is used as is. Only task titles, priorities and dates are published, and only for projects a page asks for, so keep titles fit for the public.
+
+## Harvest Share
+
+The Harvest Share (CSA) section lives at `/harvest-share/`, with a feature on the home page and a link in the navigation.
+
+| What | Where |
+|---|---|
+| Prices, limits, dates, payment options | `data/harvest_share.json` |
+| The words on the page, the FAQ, photo names | `content/harvest-share/_index.md` |
+| Membership terms (a skeleton; unpublished until `draft: true` is removed) | `content/harvest-share/terms.md` |
+| Photos | `assets/images/harvest-share/` |
+| Page templates | `layouts/harvest-share/`, `layouts/partials/harvest-share/`, `static/js/harvest-share.js` |
+| Forms, limits, payments, emails, admin page | `worker/index.mjs` (a Cloudflare Worker) and `worker/schema.sql` (its D1 database) |
+
+### The three states
+
+With `"state": "auto"` the page follows the calendar: **priority list** until `registrationOpens`, then **registration open**. Each share shows its own live count and turns into a **waitlist** when it sells out; when every share is gone the main buttons become "Join the waitlist". Set `"state"` to `"priority"`, `"open"` or `"closed"` to force one. The home page feature follows the same state.
+
+The site is static, so the wording baked into the pages only changes when the site is rebuilt: push a commit (or re-run the Cloudflare build) on the day registration opens. Visitors' browsers correct the state and the counts from the live numbers either way, and the server refuses anything the state doesn't allow.
+
+### One-time setup
+
+Nothing below is done yet. Until it is, do not push `wrangler.jsonc` to `main`: the deploy needs the database id.
+
+1. Create the database and load its tables:
+   ```bash
+   npx wrangler d1 create harvest-share        # paste the id it prints into wrangler.jsonc
+   npx wrangler d1 execute harvest-share --remote --file worker/schema.sql
+   ```
+2. Set the secrets (`npx wrangler secret put NAME`, or in the Cloudflare dashboard):
+   - `ADMIN_PASSWORD`: for the admin page. Use a long passphrase.
+   - `RESEND_API_KEY` and `EMAIL_FROM` (for example `Elphinstone Farm <harvest@elphinstone.farm>`): email goes out through [Resend](https://resend.com), which needs the sending domain verified. Without these, emails are recorded on the admin page but not sent.
+   - `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET`: card payments. In Stripe, add a webhook to `https://elphinstone.farm/api/harvest-share/stripe-webhook` for the events `checkout.session.completed`, `checkout.session.expired`, `checkout.session.async_payment_succeeded` and `checkout.session.async_payment_failed`; the webhook's signing secret is `STRIPE_WEBHOOK_SECRET`. Start with Stripe's test-mode keys.
+   - Optional: `ADMIN_EMAIL` (where farm notifications go; default is `contactEmail`), `HARVEST_SHARE_STATE` (force a state on a staging deployment).
+3. For e-transfer instead of, or as well as, cards: set `payment.etransfer` to `true` and `payment.etransferEmail` in `data/harvest_share.json`. A reservation is then held for `etransferHoldDays` and confirmed when you record the payment on the admin page.
+
+The priority list needs only step 1, `ADMIN_PASSWORD` and (to send acknowledgements) the email keys.
+
+### Admin page
+
+`https://elphinstone.farm/admin/harvest-share` (any user name, the `ADMIN_PASSWORD`). It shows places left, every membership and reservation with payment status, amount paid and balance, the priority list and waitlist, page activity counts and recent emails. From it you can download both lists as spreadsheets, record an e-transfer or balance payment, cancel a membership, move a Couples Share to the other pickup group, and email the priority list when registration opens. Refunds are made in Stripe or by e-transfer, not from this page.
+
+### How the limits are kept
+
+The share limits and the overall limit are checked in the same database statement that takes the place, so simultaneous checkouts cannot oversell. A card checkout holds its place for `checkoutHoldMinutes`; the hold is released if the payment fails, is abandoned or expires. A payment is counted once however many times Stripe reports it. If money arrives after a hold has lapsed and the share has since filled, the membership is marked `review` and the farm is emailed, rather than going over the limit.
+
+### Trying it locally
+
+```bash
+npm run build   # or: hugo
+npx wrangler d1 execute harvest-share --local --file worker/schema.sql
+npx wrangler dev --var ADMIN_PASSWORD:test --var HARVEST_SHARE_STATE:open
+```
+
+`hugo server` (`npm run dev`) shows the pages but not the forms or live counts, which need the Worker.
+
+### Next season
+
+Edit `data/harvest_share.json` (`season`, dates, prices, limits) and the copy in `content/harvest-share/_index.md`. Records are kept per season, so last year's members and lists stay in the database and the counts start again from zero.

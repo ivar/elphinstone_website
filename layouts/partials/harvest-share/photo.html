@@ -1,0 +1,16 @@
+{{- /*
+  A photo from assets/images/harvest-share/, resized for phones and desktops.
+  Expects dict "src", "alt", "class", and optional "eager" (true for the first photo on the page).
+  Shows nothing if the file isn't there.
+*/ -}}
+{{ with .src }}
+  {{ with resources.Get (printf "images/harvest-share/%s" .) }}
+    {{ $small := .Resize "800x webp q78" }}
+    {{ $large := .Resize "1600x webp q78" }}
+    <img src="{{ $small.RelPermalink }}" srcset="{{ $small.RelPermalink }} 800w, {{ $large.RelPermalink }} 1600w" sizes="(min-width: 64rem) 50vw, 100vw"
+         width="{{ $small.Width }}" height="{{ $small.Height }}" alt="{{ $.alt }}" class="{{ $.class }}"
+         {{ if $.eager }}fetchpriority="high"{{ else }}loading="lazy"{{ end }} />
+  {{ else }}
+    {{ warnf "Harvest Share photo not found: assets/images/harvest-share/%s" . }}
+  {{ end }}
+{{ end }}

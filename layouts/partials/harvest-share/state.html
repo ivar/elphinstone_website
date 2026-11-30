@@ -1,0 +1,19 @@
+{{- /*
+  The Harvest Share page state when the site is built: "priority" (list only), "open"
+  (registration) or "closed". Returns dict "state" and "tokens"; the tokens decide which
+  blocks are visible (see show.html). The browser then corrects both from the live numbers
+  (static/js/harvest-share.js), so a share that has sold out since the build shows as sold out.
+*/ -}}
+{{ $d := site.Data.harvest_share }}
+{{ $state := $d.state }}
+{{ if not (in (slice "priority" "open" "closed") $state) }}
+  {{ $state = "open" }}
+  {{ if now.Before (time.AsTime $d.registrationOpens) }}{{ $state = "priority" }}{{ end }}
+  {{ if now.After ((time.AsTime $d.lastPickup).AddDate 0 0 1) }}{{ $state = "closed" }}{{ end }}
+{{ end }}
+{{ $tokens := slice $state }}
+{{ if eq $state "open" }}
+  {{ $tokens = $tokens | append "register" }}
+  {{ range $key := $d.order }}{{ $share := index $d.shares $key }}{{ $tokens = $tokens | append (printf "%s-available" $key) }}{{ end }}
+{{ end }}
+{{ return (dict "state" $state "tokens" $tokens) }}

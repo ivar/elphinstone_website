@@ -1,0 +1,43 @@
+{
+  "season": 2027,
+  "state": "auto",
+  "registrationOpens": "2027-01-04T09:00:00-08:00",
+  "firstPickup": "2027-04-08",
+  "lastPickup": "2027-09-30",
+  "balanceDue": "2027-03-15",
+  "balanceReminderDays": 14,
+  "capacity": 10,
+  "order": ["family", "couples"],
+  "shares": {
+    "family": {
+      "name": "Family Share",
+      "price": 1000,
+      "limit": 8,
+      "pickups": 26,
+      "everyOtherWeek": false,
+      "frequency": "weekly"
+    },
+    "couples": {
+      "name": "Couples Share",
+      "price": 500,
+      "limit": 2,
+      "pickups": 13,
+      "everyOtherWeek": true,
+      "frequency": "every other week"
+    }
+  },
+  "payment": {
+    "instalments": true,
+    "depositPercent": 50,
+    "card": true,
+    "checkoutHoldMinutes": 45,
+    "etransfer": false,
+    "etransferEmail": "",
+    "etransferHoldDays": 5
+  },
+  "pickup": {
+    "location": "Elphinstone Farm",
+    "window": ""
+  },
+  "contactEmail": "info@elphinstone.farm"
+}

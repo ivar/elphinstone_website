@@ -1,0 +1,57 @@
+{{- /*
+  Where every Harvest Share form ends up (/harvest-share/thanks/?s=…). The script shows the
+  message that matches ?s= and, after a payment, fills in the member's share and pickup dates.
+*/ -}}
+{{ define "main" }}
+{{ $d := site.Data.harvest_share }}
+<div class="min-h-screen flex flex-col bg-cream">
+  <div class="bg-linear-to-b from-white to-cream">
+    {{ partial "page-header.html" . }}
+  </div>
+  <main class="flex-1 max-w-2xl mx-auto w-full px-6 py-14" data-hs-thanks aria-live="polite">
+    <div data-hs-thanks-for="priority" hidden>
+      <h1 class="text-3xl sm:text-4xl font-bold text-forest">You're on the priority list</h1>
+      <p class="mt-4 text-lg">Thank you. We will email you when registration opens on {{ (time.AsTime $d.registrationOpens).Format "Monday, January 2, 2006" }}. There is nothing to pay until then.</p>
+    </div>
+    <div data-hs-thanks-for="waitlist" hidden>
+      <h1 class="text-3xl sm:text-4xl font-bold text-forest">You're on the waitlist</h1>
+      <p class="mt-4 text-lg">Thank you. If a place comes up we will contact people in the order they joined. We won't take any payment unless you accept a place.</p>
+    </div>
+    <div data-hs-thanks-for="paid" hidden>
+      <h1 class="text-3xl sm:text-4xl font-bold text-forest">Thank you. Your payment went through.</h1>
+      <p class="mt-4 text-lg" data-hs-waiting>We are confirming your share now. This usually takes a few seconds.</p>
+      <div data-hs-confirmed hidden>
+        <p class="mt-4 text-lg">Your <strong data-hs-field="share"></strong> is confirmed. A confirmation email with these details is on its way.</p>
+        <dl class="mt-6 space-y-2">
+          <div><dt class="inline font-bold text-forest">Paid: </dt><dd class="inline" data-hs-field="paid"></dd></div>
+          <div data-hs-if="balance"><dt class="inline font-bold text-forest">Balance: </dt><dd class="inline"><span data-hs-field="balance"></span>, due by <span data-hs-field="balanceDue"></span></dd></div>
+          <div data-hs-if="pickupGroup"><dt class="inline font-bold text-forest">Pickup group: </dt><dd class="inline" data-hs-field="pickupGroup"></dd></div>
+        </dl>
+        <h2 class="mt-8 text-2xl font-bold text-forest">Your pickup dates</h2>
+        <ul class="mt-3 list-disc pl-6 space-y-1" data-hs-field="pickupDates"></ul>
+      </div>
+      <p class="mt-4 text-lg" data-hs-slow hidden>Your payment was received, but the confirmation is taking longer than usual. You will get an email when it is done. If it hasn't arrived within an hour, write to <a href="mailto:{{ $d.contactEmail }}" class="underline">{{ $d.contactEmail }}</a>.</p>
+    </div>
+    <div data-hs-thanks-for="pending" hidden>
+      <h1 class="text-3xl sm:text-4xl font-bold text-forest">Your share is reserved</h1>
+      <p class="mt-4 text-lg">It isn't confirmed yet. To confirm your <strong data-hs-field="share"></strong>, send an e-transfer of <strong data-hs-field="dueNow"></strong> to <strong data-hs-field="etransferEmail"></strong> by <strong data-hs-field="expires"></strong>. After that the reservation ends. We have emailed you these instructions.</p>
+    </div>
+    <div data-hs-thanks-for="balance" hidden>
+      <h1 class="text-3xl sm:text-4xl font-bold text-forest">Thank you. Your balance is paid.</h1>
+      <p class="mt-4 text-lg">We will email you a receipt. See you at the first pickup.</p>
+    </div>
+    <div data-hs-thanks-for="balance-unknown" hidden>
+      <h1 class="text-3xl sm:text-4xl font-bold text-forest">We couldn't open that payment link</h1>
+      <p class="mt-4 text-lg">Please write to <a href="mailto:{{ $d.contactEmail }}" class="underline">{{ $d.contactEmail }}</a> and we will sort it out.</p>
+    </div>
+    <div data-hs-thanks-for="default">
+      <h1 class="text-3xl sm:text-4xl font-bold text-forest">Thank you</h1>
+      <p class="mt-4 text-lg">We have your details. Questions: <a href="mailto:{{ $d.contactEmail }}" class="underline">{{ $d.contactEmail }}</a>.</p>
+    </div>
+    <p class="mt-10"><a href="/harvest-share/" class="btn btn-primary">Back to the Harvest Share page</a></p>
+  </main>
+  {{ partial "footer.html" . }}
+</div>
+{{ end }}
+
+{{ define "scripts" }}<script src="/js/harvest-share.js" defer></script>{{ end }}

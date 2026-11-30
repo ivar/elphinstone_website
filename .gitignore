@@ -29,3 +29,9 @@ resources/_gen
 # claude detritus
 .claude/
 
+
+# The Harvest Share brief has internal figures; this repository is public.
+Elphinstone_Farm_CSA_Website_Design_Brief.pdf
+# Local Worker secrets and test database
+.dev.vars
+.wrangler
