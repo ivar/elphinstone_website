@@ -113,6 +113,8 @@ The Harvest Share (CSA) section lives at `/harvest-share/`, with a feature on th
 
 To go live: do the one-time setup below, copy `worker/wrangler.live.jsonc` over `wrangler.jsonc` (with the real database id), set `"state"` to `"auto"`, and push. Remember to add the people who emailed to the priority list, or write to them yourself.
 
+**Before going live, the Worker's limits need reworking.** The farm's limit is boxes per week (`capacity`: 10): a Full Share takes one box every week, and two Half Shares in opposite pickup groups share one weekly box. The Worker still counts memberships (at most `capacity` in total, and each share's `limit`), so as set up it never packs more than ten boxes but stops at ten households even when some are Half Shares. Rework the availability count and the reservation statements in `worker/index.mjs` to count boxes per pickup group (a Full Share counts in both groups, a Half Share in its own), still in a single statement. A Quarter Share (one box a month) is a possible later addition, with a small admin charge.
+
 ### The states
 
 With `"state": "auto"` the page follows the calendar: **priority list** until `registrationOpens`, then **registration open**. Each share shows its own live count and turns into a **waitlist** when it sells out; when every share is gone the main buttons become "Join the waitlist". Set `"state"` to `"priority"`, `"open"` or `"closed"` to force one. The home page feature follows the same state.

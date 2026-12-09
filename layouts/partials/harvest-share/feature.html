@@ -7,11 +7,11 @@
 {{ if not (in $t "closed") }}
 <a href="/harvest-share/" class="group block rounded-box bg-forest text-cream shadow-md px-6 py-6 max-w-3xl mx-auto transition hover:shadow-xl hover:-translate-y-0.5">
   <p class="text-sm font-bold tracking-widest uppercase text-accent">{{ $d.season }} Harvest Share</p>
-  <p class="mt-1 font-serif text-2xl font-bold">Ten households. One local farm.</p>
+  <p class="mt-1 font-serif text-2xl font-bold">Ten boxes a week. One local farm.</p>
   <p class="mt-2" {{ partial "harvest-share/show.html" (dict "tokens" $t "show" "teaser") | safeHTMLAttr }}>Six months of vegetables, herbs and fruit from our fields. Registration opens {{ (time.AsTime $d.registrationOpens).Format "January 2" }}.</p>
   <p class="mt-2" {{ partial "harvest-share/show.html" (dict "tokens" $t "show" "priority") | safeHTMLAttr }}>Six months of vegetables, herbs and fruit from our fields. Registration opens {{ (time.AsTime $d.registrationOpens).Format "January 2" }}, and the priority list hears first.</p>
   <p class="mt-2" {{ partial "harvest-share/show.html" (dict "tokens" $t "show" "register register-off") | safeHTMLAttr }}>Six months of vegetables, herbs and fruit from our fields. Registration is open<span data-hs-left></span>.</p>
-  <p class="mt-2" {{ partial "harvest-share/show.html" (dict "tokens" $t "show" "soldout") | safeHTMLAttr }}>All {{ $d.capacity }} shares for {{ $d.season }} are taken. Join the waitlist in case a place comes up.</p>
+  <p class="mt-2" {{ partial "harvest-share/show.html" (dict "tokens" $t "show" "soldout") | safeHTMLAttr }}>Every {{ $d.season }} harvest share is taken. Join the waitlist in case a place comes up.</p>
   <span class="mt-4 btn btn-accent" {{ partial "harvest-share/show.html" (dict "tokens" $t "show" "teaser") | safeHTMLAttr }}>Find out more</span>
   <span class="mt-4 btn btn-accent" {{ partial "harvest-share/show.html" (dict "tokens" $t "show" "priority") | safeHTMLAttr }}>Join the priority list</span>
   <span class="mt-4 btn btn-accent" {{ partial "harvest-share/show.html" (dict "tokens" $t "show" "register register-off") | safeHTMLAttr }}>Reserve your harvest share</span>

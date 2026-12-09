@@ -60,7 +60,7 @@
               <p class="grow-0"><span class="font-serif text-4xl font-bold text-forest">${{ lang.FormatNumber 0 $share.price }}</span> for the season</p>
               <ul class="mt-2 space-y-1">
                 <li>{{ $share.pickups }} {{ if $share.everyOtherWeek }}every-other-week{{ else }}weekly{{ end }} boxes</li>
-                <li><strong data-hs-remaining="{{ $key }}" data-limit="{{ $share.limit }}">{{ $share.limit }} memberships available</strong></li>
+                <li>{{ with $d.boxValue }}${{ . }}+ worth of produce in each box{{ end }}</li>
               </ul>
               <div class="card-actions mt-4">
                 <a href="#join" class="btn btn-primary" {{ partial "harvest-share/show.html" (dict "tokens" $t "show" "teaser") | safeHTMLAttr }}>Get notified</a>
@@ -137,7 +137,7 @@
         {{/* Teaser: no forms yet, just a way to ask to be told */}}
         <div {{ partial "harvest-share/show.html" (dict "tokens" $t "show" "teaser") | safeHTMLAttr }}>
           <h2 class="text-3xl font-bold">Registration opens {{ $opens.Format "January 2, 2006" }}</h2>
-          <p class="mt-3">Only {{ $d.capacity }} households can join this season. To hear as soon as registration opens, send us an email and we will let you know.</p>
+          <p class="mt-3">We pack only {{ $d.capacity }} boxes a week, so places are limited. To hear as soon as registration opens, send us an email and we will let you know.</p>
           {{ $subject := printf "Harvest Share %d: let me know when registration opens" (int $d.season) }}
           <a href="mailto:{{ $d.contactEmail }}?subject={{ $subject }}" class="mt-6 btn btn-accent btn-lg">Email me when it opens</a>
           <p class="mt-4 text-sm text-cream/80">Or write to <a href="mailto:{{ $d.contactEmail }}" class="underline underline-offset-4">{{ $d.contactEmail }}</a> with any questions.</p>

@@ -119,7 +119,7 @@
       box.focus();
     }
 
-    // "Reserve a Family Share" buttons pre-select that share in whichever form is showing.
+    // "Reserve a Full Share" buttons pre-select that share in whichever form is showing.
     all("[data-hs-pick]").forEach(function (link) {
       link.addEventListener("click", function () {
         var key = link.getAttribute("data-hs-pick");

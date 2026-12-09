@@ -7,20 +7,21 @@
   "balanceDue": "2027-03-15",
   "balanceReminderDays": 14,
   "capacity": 10,
-  "order": ["family", "couples"],
+  "boxValue": 40,
+  "order": ["full", "half"],
   "shares": {
-    "family": {
-      "name": "Family Share",
+    "full": {
+      "name": "Full Share",
       "price": 1000,
-      "limit": 8,
+      "limit": 10,
       "pickups": 26,
       "everyOtherWeek": false,
       "frequency": "weekly"
     },
-    "couples": {
-      "name": "Couples Share",
+    "half": {
+      "name": "Half Share",
       "price": 500,
-      "limit": 2,
+      "limit": 10,
       "pickups": 13,
       "everyOtherWeek": true,
       "frequency": "every other week"
