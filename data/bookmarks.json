@@ -41,6 +41,12 @@
       "name": "Open farm & appropriate tech",
       "links": [
         {
+          "title": "They are vibecoding in the field — fig.blue",
+          "url": "https://fig.blue/posts/they-are-vibecoding-in-the-field/",
+          "site": "fig.blue",
+          "note": "Cool note about nontech empowerment via LLM"
+        },
+        {
           "title": "Data Governance for Sustainable Digital Food Systems | DigiFood",
           "url": "https://digifoodproject.org/",
           "site": "DigiFood"
@@ -66,6 +72,16 @@
     {
       "name": "Solarpunk",
       "links": [
+        {
+          "title": "Solarpunk Futures",
+          "url": "https://thefuture.wtf/",
+          "site": "thefuture.wtf"
+        },
+        {
+          "title": "Imagining a better future: What I learned from solarpunk films",
+          "url": "https://harrisroxashealth.com/2026/01/imagining-a-better-future-what-i-learned-from-solarpunk-films/",
+          "site": "Ben Harris-Roxas"
+        },
         {
           "title": "A Solarpunk Manifesto",
           "url": "https://theanarchistlibrary.org/library/the-solarpunk-community-a-solarpunk-manifesto",
