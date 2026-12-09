@@ -37,4 +37,4 @@
 </div>
 {{ end }}
 
-{{ define "scripts" }}<script src="/js/harvest-share.js" defer></script>{{ end }}
+{{ define "scripts" }}{{ if ne (partial "harvest-share/state.html" .).state "teaser" }}<script src="/js/harvest-share.js" defer></script>{{ end }}{{ end }}

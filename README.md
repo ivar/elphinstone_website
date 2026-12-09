@@ -107,7 +107,13 @@ The Harvest Share (CSA) section lives at `/harvest-share/`, with a feature on th
 | Page templates | `layouts/harvest-share/`, `layouts/partials/harvest-share/`, `static/js/harvest-share.js` |
 | Forms, limits, payments, emails, admin page | `worker/index.mjs` (a Cloudflare Worker) and `worker/schema.sql` (its D1 database) |
 
-### The three states
+### Teaser (current)
+
+`"state": "teaser"` in `data/harvest_share.json` shows the page, the prices and the FAQ with no forms: the "join" section asks people to email `contactEmail` to hear when registration opens, and the page makes no calls to the Worker. The site deploys as plain static files with `wrangler.jsonc`; the Worker's settings wait in `worker/wrangler.live.jsonc`.
+
+To go live: do the one-time setup below, copy `worker/wrangler.live.jsonc` over `wrangler.jsonc` (with the real database id), set `"state"` to `"auto"`, and push. Remember to add the people who emailed to the priority list, or write to them yourself.
+
+### The states
 
 With `"state": "auto"` the page follows the calendar: **priority list** until `registrationOpens`, then **registration open**. Each share shows its own live count and turns into a **waitlist** when it sells out; when every share is gone the main buttons become "Join the waitlist". Set `"state"` to `"priority"`, `"open"` or `"closed"` to force one. The home page feature follows the same state.
 
@@ -115,11 +121,11 @@ The site is static, so the wording baked into the pages only changes when the si
 
 ### One-time setup
 
-Nothing below is done yet. Until it is, do not push `wrangler.jsonc` to `main`: the deploy needs the database id.
+Nothing below is done yet. Until it is, keep the page in the teaser state and deploy with the static-only `wrangler.jsonc`: the Worker deploy needs the database id.
 
 1. Create the database and load its tables:
    ```bash
-   npx wrangler d1 create harvest-share        # paste the id it prints into wrangler.jsonc
+   npx wrangler d1 create harvest-share        # paste the id it prints into worker/wrangler.live.jsonc
    npx wrangler d1 execute harvest-share --remote --file worker/schema.sql
    ```
 2. Set the secrets (`npx wrangler secret put NAME`, or in the Cloudflare dashboard):
