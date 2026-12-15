@@ -1,0 +1,74 @@
+{{/*
+  The hoop house rave: an unlisted, dark page that shares nothing with the rest of the site
+  but the base template. Words and details come from content/hoophouserave.md; the look is
+  assets/css/hoophouserave.css and the moving sky is assets/js/hoophouserave.js.
+*/}}
+{{ define "head" }}
+    <meta name="theme-color" content="#12082a" />
+    <link rel="preload" href="/fonts/fraunces-latin-full-normal.woff2" as="font" type="font/woff2" crossorigin />
+    {{ with resources.Get "css/hoophouserave.css" }}{{ $css := . | minify | fingerprint }}<link rel="stylesheet" href="{{ $css.RelPermalink }}" />{{ end }}
+{{ end }}
+
+{{ define "main" }}
+<div class="rave">
+  <div class="rave-backdrop" aria-hidden="true"></div>
+  <canvas class="rave-canvas" id="rave-sky" aria-hidden="true"></canvas>
+  {{/* Shown by the script once the sky is moving. First in the page so it is the first thing a keyboard reaches. */}}
+  <button class="rave-motion" id="rave-motion" type="button" hidden>Pause animation</button>
+
+  <main class="rave-page">
+    <header class="rave-hero">
+      <h1 class="rave-title">
+        <span class="rave-hidden">{{ .Title }}</span>
+        {{/* Two hoops of type over the word in the middle. The arches' centre, at the bottom of the drawing, is where the script puts the sun. */}}
+        <svg class="rave-arch" viewBox="0 0 1000 515" aria-hidden="true" focusable="false">
+          <defs>
+            <path id="rave-hoop-outer" d="M 100 505 A 400 400 0 0 1 900 505" />
+            <path id="rave-hoop-inner" d="M 218 505 A 282 282 0 0 1 782 505" />
+          </defs>
+          <text class="rave-arch-outer"><textPath href="#rave-hoop-outer" startOffset="50%">HOOP HOUSE</textPath></text>
+          <text class="rave-arch-inner"><textPath href="#rave-hoop-inner" startOffset="50%">ACID HOUSE</textPath></text>
+          <text class="rave-arch-core" x="500" y="497">RAVE</text>
+        </svg>
+      </h1>
+    </header>
+
+    <div class="rave-ground">
+      <div class="rave-column">
+        <p class="rave-when">{{ .Params.when | default "Date to be announced" }}</p>
+        {{ with .Params.where }}<p class="rave-where">{{ . }}</p>{{ end }}
+
+        {{ with .Content }}<div class="rave-prose">{{ . }}</div>{{ end }}
+
+        {{ with .Params.details }}
+        <dl class="rave-details">
+          {{ range . }}
+          <div>
+            <dt>{{ .label }}</dt>
+            <dd>{{ .text | markdownify }}</dd>
+          </div>
+          {{ end }}
+        </dl>
+        {{ end }}
+
+        {{ with .Params.rsvp }}{{ if .url }}
+        <p><a class="rave-button" href="{{ .url }}">{{ .label | default "Tell us you're coming" }}</a></p>
+        {{ end }}{{ end }}
+
+        {{ with .Params.notes }}
+        <h2>{{ $.Params.notesTitle | default "Good to know" }}</h2>
+        <ul class="rave-notes">
+          {{ range . }}<li>{{ . | markdownify }}</li>{{ end }}
+        </ul>
+        {{ end }}
+
+        <footer class="rave-footer">
+          <p><a href="/">Elphinstone Farm</a>, 1900 Port Mellon Highway, Gibsons, BC</p>
+        </footer>
+      </div>
+    </div>
+  </main>
+</div>
+{{ end }}
+
+{{ define "scripts" }}{{ with resources.Get "js/hoophouserave.js" }}{{ $js := . | fingerprint }}<script src="{{ $js.RelPermalink }}" defer></script>{{ end }}{{ end }}

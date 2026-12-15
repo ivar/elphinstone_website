@@ -23,6 +23,7 @@
     {{ $cssVersion := "" }}
     {{ if fileExists "static/css/style.css" }}{{ $cssVersion = substr (md5 (readFile "static/css/style.css")) 0 8 }}{{ end }}
     <link rel="stylesheet" href="/css/style.css{{ with $cssVersion }}?v={{ . }}{{ end }}" />
+    {{- block "head" . }}{{- end }}
   </head>
   <body class="min-h-screen w-full m-0 p-0">
     {{- block "main" . }}{{- end }}

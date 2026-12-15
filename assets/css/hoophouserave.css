@@ -1,0 +1,340 @@
+/* The hoop house rave page (layouts/_default/hoophouserave.html).
+   Loaded on that page only, after the site stylesheet, and kept apart from it:
+   nothing here is processed by Tailwind and every rule sits under .rave. */
+
+/* Fraunces again, this time the cut with all four axes, for the soft and wonky letters. */
+@font-face {
+  font-family: "Fraunces Rave";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url(/fonts/fraunces-latin-full-normal.woff2) format("woff2-variations");
+}
+
+html:root {
+  background-color: #12082a;
+  color-scheme: dark;
+}
+
+.rave {
+  --night: #12082a; /* the sky and the soil */
+  --film: #eafff0; /* light through greenhouse plastic */
+  --sun: #ffe600; /* the smiley and the sun */
+  --leaf: #3dff8f; /* chlorophyll */
+  --grow: #ff3df2; /* grow lights */
+  --display: "Fraunces Rave", "Fraunces Variable", Georgia, serif;
+  --text: "Nunito Variable", system-ui, sans-serif;
+
+  position: relative;
+  min-height: 100vh;
+  min-height: 100svh;
+  color: var(--film);
+  font-family: var(--text);
+}
+
+/* ── Sky ────────────────────────────────────────────────────── */
+
+/* A still sunburst, seen while the script loads and wherever WebGL is missing. */
+.rave-backdrop {
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(circle at 50% 72%, rgb(255 230 0 / 0.5), rgb(255 230 0 / 0) 16rem),
+    repeating-conic-gradient(
+      from 0deg at 50% 72%,
+      rgb(61 255 143 / 0.09) 0 12.857deg,
+      rgb(255 61 242 / 0.07) 12.857deg 25.714deg
+    ),
+    var(--night);
+}
+
+/* The moving sky. The large viewport height keeps it from resizing as mobile toolbars come and go. */
+.rave-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100lvh;
+  opacity: 0;
+  transition: opacity 0.8s;
+}
+
+.rave--live .rave-canvas {
+  opacity: 1;
+}
+
+.rave-page {
+  position: relative;
+}
+
+/* ── Title ──────────────────────────────────────────────────── */
+
+.rave-hero {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  min-height: 72vh;
+  min-height: 72svh;
+  padding: 2.5rem 0.75rem 0;
+}
+
+.rave-title {
+  width: min(100%, 104vh, 56rem);
+  margin: 0;
+  line-height: 0;
+}
+
+.rave-arch {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* Sizes below are in the drawing's own units (it is 1000 wide). */
+.rave-arch text {
+  font-family: var(--display);
+  font-weight: 900;
+  font-variation-settings: "opsz" 144, "SOFT" 100, "WONK" 1;
+  text-anchor: middle;
+  fill: var(--sun);
+  stroke: var(--night);
+  stroke-linejoin: round;
+  paint-order: stroke fill;
+}
+
+.rave-arch-outer {
+  font-size: 112px;
+  letter-spacing: 27px;
+  stroke-width: 14px;
+}
+
+.rave-arch-inner {
+  font-size: 82px;
+  letter-spacing: 15px;
+  stroke-width: 11px;
+}
+
+.rave-arch-core {
+  font-size: 136px;
+  letter-spacing: 3px;
+  stroke-width: 15px;
+}
+
+/* The one set piece: on arrival the title grows out of the sun, as the sky behind it does. */
+@media (prefers-reduced-motion: no-preference) {
+  .rave-arch text {
+    transform-box: view-box;
+    transform-origin: 500px 505px;
+    animation: rave-rise 1s cubic-bezier(0.16, 0.84, 0.3, 1) both;
+  }
+
+  .rave-arch-inner {
+    animation-delay: 0.1s;
+  }
+
+  .rave-arch-outer {
+    animation-delay: 0.2s;
+  }
+}
+
+@keyframes rave-rise {
+  from {
+    opacity: 0;
+    transform: scale(0.25);
+  }
+}
+
+/* ── Ground ─────────────────────────────────────────────────── */
+
+/* Everything practical sits below the horizon, where the sky is dimmed enough to read on. */
+.rave-ground {
+  border-top: 3px solid var(--sun);
+  background: linear-gradient(rgb(18 8 42 / 0.84), rgb(18 8 42 / 0.94) 16rem);
+  box-shadow: 0 0 3rem rgb(255 230 0 / 0.4);
+}
+
+.rave-column {
+  max-width: 38rem;
+  margin: 0 auto;
+  padding: 2.25rem 1.25rem 5rem;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.rave-when {
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(1.7rem, 1.1rem + 3vw, 2.75rem);
+  font-weight: 800;
+  font-variation-settings: "opsz" 72, "SOFT" 100, "WONK" 1;
+  line-height: 1.1;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.rave-where {
+  margin: 0.5rem 0 0;
+  color: var(--leaf);
+  font-size: 1.15rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.rave-prose {
+  max-width: 30rem;
+  margin: 1.5rem auto 0;
+  font-size: 1.1rem;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.rave-prose p + p {
+  margin-top: 1rem;
+}
+
+.rave-details {
+  margin: 2rem 0 0;
+  border-top: 1px solid rgb(234 255 240 / 0.22);
+}
+
+.rave-details > div {
+  display: grid;
+  grid-template-columns: 7rem 1fr;
+  gap: 1rem;
+  padding: 0.8rem 0;
+  border-bottom: 1px solid rgb(234 255 240 / 0.22);
+}
+
+.rave-details dt {
+  color: var(--sun);
+  font-weight: 800;
+}
+
+.rave-details dd {
+  margin: 0;
+}
+
+@media (max-width: 30rem) {
+  .rave-details > div {
+    grid-template-columns: 1fr;
+    gap: 0.1rem;
+  }
+}
+
+.rave-column h2 {
+  margin: 2.5rem 0 0.75rem;
+  font-family: var(--display);
+  font-size: 1.5rem;
+  font-weight: 800;
+  font-variation-settings: "opsz" 48, "SOFT" 100, "WONK" 1;
+  line-height: 1.2;
+}
+
+.rave-notes {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Each note is marked with one pane of the lattice. */
+.rave-notes li {
+  position: relative;
+  padding-left: 1.6rem;
+}
+
+.rave-notes li::before {
+  content: "";
+  position: absolute;
+  top: 0.45em;
+  left: 0;
+  width: 0.8rem;
+  height: 0.7rem;
+  background: var(--grow);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+.rave-column a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--sun);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+.rave-column a:hover {
+  color: var(--sun);
+}
+
+.rave-column a.rave-button {
+  display: inline-block;
+  margin-top: 1.75rem;
+  padding: 0.7rem 1.4rem;
+  border-radius: 999px;
+  background: var(--sun);
+  color: var(--night);
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.rave-column a.rave-button:hover {
+  background: var(--film);
+  color: var(--night);
+}
+
+.rave-footer {
+  margin-top: 3.5rem;
+  color: rgb(234 255 240 / 0.72);
+  font-size: 0.85rem;
+}
+
+/* ── Odds and ends ──────────────────────────────────────────── */
+
+/* On narrow screens the pause button sits in the sky and scrolls away with it, so it never
+   covers the text. Wide screens have room beside the text to keep it within reach. */
+.rave-motion {
+  position: absolute;
+  z-index: 1;
+  top: 0.75rem;
+  right: 0.75rem;
+  padding: 0.5rem 0.85rem;
+  border: 1px solid rgb(234 255 240 / 0.4);
+  border-radius: 999px;
+  background: rgb(18 8 42 / 0.82);
+  color: var(--film);
+  font: 700 0.7rem/1 var(--text);
+  cursor: pointer;
+}
+
+.rave-motion:hover {
+  border-color: var(--sun);
+}
+
+@media (min-width: 56rem) {
+  .rave-motion {
+    position: fixed;
+    top: auto;
+    bottom: 0.75rem;
+  }
+}
+
+.rave-motion[hidden] {
+  display: none;
+}
+
+.rave :focus-visible {
+  outline: 3px solid var(--leaf);
+  outline-offset: 3px;
+}
+
+.rave-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
