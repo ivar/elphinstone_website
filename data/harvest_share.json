@@ -1,19 +1,16 @@
 {
   "season": 2027,
   "state": "teaser",
-  "registrationOpens": "2027-01-04T09:00:00-08:00",
   "firstPickup": "2027-04-08",
   "lastPickup": "2027-09-30",
   "balanceDue": "2027-03-15",
-  "balanceReminderDays": 14,
-  "capacity": 10,
+  "boxesPerWeek": 10,
   "boxValue": 40,
   "order": ["full", "half"],
   "shares": {
     "full": {
       "name": "Full Share",
       "price": 1000,
-      "limit": 10,
       "pickups": 26,
       "everyOtherWeek": false,
       "frequency": "weekly"
@@ -21,20 +18,23 @@
     "half": {
       "name": "Half Share",
       "price": 500,
-      "limit": 10,
       "pickups": 13,
       "everyOtherWeek": true,
       "frequency": "every other week"
     }
   },
   "payment": {
+    "methods": ["etransfer", "cheque", "cash"],
     "instalments": true,
     "depositPercent": 50,
-    "card": true,
-    "checkoutHoldMinutes": 45,
-    "etransfer": false,
+    "firstPaymentDays": 7,
     "etransferEmail": "",
-    "etransferHoldDays": 5
+    "chequePayableTo": "Elphinstone Farm"
+  },
+  "reminders": {
+    "pickup": true,
+    "daysBefore": 1,
+    "hour": 17
   },
   "pickup": {
     "location": "Elphinstone Farm",

@@ -1,19 +1,19 @@
 {{- /*
-  The Harvest Share page state when the site is built: "teaser" (the page without any forms,
-  for before the Worker is set up), "priority" (list only), "open" (registration) or "closed". Returns dict "state" and "tokens"; the tokens decide which
-  blocks are visible (see show.html). The browser then corrects both from the live numbers
-  (static/js/harvest-share.js), so a share that has sold out since the build shows as sold out.
+  The Harvest Share page state when the site is built: "teaser" (the page without the form, for
+  before the Worker is set up), "open" (sign-ups) or "closed" (season over). Returns dict "state"
+  and "tokens"; the tokens decide which blocks are visible (see show.html). The browser then
+  corrects both from the live numbers (static/js/harvest-share.js), so a share whose places have
+  all gone since the build shows the waitlist.
 */ -}}
 {{ $d := site.Data.harvest_share }}
 {{ $state := $d.state }}
-{{ if not (in (slice "teaser" "priority" "open" "closed") $state) }}
+{{ if not (in (slice "teaser" "open" "closed") $state) }}
   {{ $state = "open" }}
-  {{ if now.Before (time.AsTime $d.registrationOpens) }}{{ $state = "priority" }}{{ end }}
   {{ if now.After ((time.AsTime $d.lastPickup).AddDate 0 0 1) }}{{ $state = "closed" }}{{ end }}
 {{ end }}
 {{ $tokens := slice $state }}
 {{ if eq $state "open" }}
   {{ $tokens = $tokens | append "register" }}
-  {{ range $key := $d.order }}{{ $share := index $d.shares $key }}{{ $tokens = $tokens | append (printf "%s-available" $key) }}{{ end }}
+  {{ range $key := $d.order }}{{ $tokens = $tokens | append (printf "%s-available" $key) }}{{ end }}
 {{ end }}
 {{ return (dict "state" $state "tokens" $tokens) }}

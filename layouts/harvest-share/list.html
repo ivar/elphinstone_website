@@ -1,19 +1,21 @@
 {{- /*
   The Harvest Share landing page (/harvest-share/). Words come from content/harvest-share/_index.md,
   numbers and dates from data/harvest_share.json. Blocks marked with data-hs-show appear only in
-  some states (priority list, registration open, sold out); see partials/harvest-share/show.html.
+  some states (teaser, sign-ups open, no places left, closed); see partials/harvest-share/show.html.
 */ -}}
 {{ define "main" }}
 {{ $d := site.Data.harvest_share }}
 {{ $t := (partial "harvest-share/state.html" .).tokens }}
 {{ $first := time.AsTime $d.firstPickup }}
 {{ $last := time.AsTime $d.lastPickup }}
-{{ $opens := time.AsTime $d.registrationOpens }}
 {{ $due := time.AsTime $d.balanceDue }}
 {{ $terms := site.GetPage "/harvest-share/terms" }}
 {{ $privacy := site.GetPage "/privacy" }}
 {{ $p := .Params }}
 {{ $field := "input w-full bg-white" }}
+{{ $methodNames := dict "etransfer" "Interac e-transfer" "cheque" "Cheque" "cash" "Cash" }}
+{{ $inSentence := dict "etransfer" "Interac e-transfer" "cheque" "cheque" "cash" "cash" }}
+{{ $methodList := slice }}{{ range $d.payment.methods }}{{ $methodList = $methodList | append (index $inSentence .) }}{{ end }}
 <div class="min-h-screen flex flex-col bg-cream" data-hs-page>
   <div class="bg-linear-to-b from-white to-cream">
     {{ partial "page-header.html" . }}
@@ -28,14 +30,11 @@
           <h1 class="mt-3 text-4xl sm:text-5xl font-bold leading-tight">{{ $p.hero.heading }}</h1>
           <p class="mt-5 text-lg max-w-xl">{{ $p.hero.text }}</p>
           <div class="mt-8 flex flex-wrap gap-3">
-            <a href="#join" class="btn btn-accent btn-lg" {{ partial "harvest-share/show.html" (dict "tokens" $t "show" "teaser") | safeHTMLAttr }}>Get notified when registration opens</a>
-            <a href="#join" class="btn btn-accent btn-lg" {{ partial "harvest-share/show.html" (dict "tokens" $t "show" "priority") | safeHTMLAttr }}>Join the priority list</a>
-            <a href="#join" class="btn btn-accent btn-lg" {{ partial "harvest-share/show.html" (dict "tokens" $t "show" "register register-off") | safeHTMLAttr }}>Reserve your harvest share</a>
+            <a href="#join" class="btn btn-accent btn-lg" {{ partial "harvest-share/show.html" (dict "tokens" $t "show" "teaser") | safeHTMLAttr }}>Get notified when sign-ups open</a>
+            <a href="#join" class="btn btn-accent btn-lg" {{ partial "harvest-share/show.html" (dict "tokens" $t "show" "register") | safeHTMLAttr }}>Sign up for a harvest share</a>
             <a href="#join" class="btn btn-accent btn-lg" {{ partial "harvest-share/show.html" (dict "tokens" $t "show" "soldout") | safeHTMLAttr }}>Join the waitlist</a>
             <a href="#options" class="btn btn-lg btn-outline border-cream text-cream hover:bg-cream hover:text-forest">Explore membership options</a>
           </div>
-          <p class="mt-5 text-sm text-cream/80" {{ partial "harvest-share/show.html" (dict "tokens" $t "show" "teaser") | safeHTMLAttr }}>Registration opens {{ $opens.Format "Monday, January 2, 2006" }}.</p>
-          <p class="mt-5 text-sm text-cream/80" {{ partial "harvest-share/show.html" (dict "tokens" $t "show" "priority") | safeHTMLAttr }}>Registration opens {{ $opens.Format "Monday, January 2, 2006" }}. People on the priority list hear first.</p>
         </div>
         {{ partial "harvest-share/photo.html" (dict "src" $p.photos.hero "alt" $p.photos.heroAlt "eager" true "class" "w-full h-full max-h-[34rem] object-cover") }}
       </div>
@@ -61,11 +60,11 @@
               <ul class="mt-2 space-y-1">
                 <li>{{ $share.pickups }} {{ if $share.everyOtherWeek }}every-other-week{{ else }}weekly{{ end }} boxes</li>
                 <li>{{ with $d.boxValue }}${{ . }}+ worth of produce in each box{{ end }}</li>
+                <li class="font-bold" data-hs-remaining="{{ $key }}" hidden></li>
               </ul>
               <div class="card-actions mt-4">
                 <a href="#join" class="btn btn-primary" {{ partial "harvest-share/show.html" (dict "tokens" $t "show" "teaser") | safeHTMLAttr }}>Get notified</a>
-                <a href="#join" data-hs-pick="{{ $key }}" class="btn btn-primary" {{ partial "harvest-share/show.html" (dict "tokens" $t "show" "priority") | safeHTMLAttr }}>Join the priority list</a>
-                <a href="#join" data-hs-pick="{{ $key }}" class="btn btn-primary" {{ partial "harvest-share/show.html" (dict "tokens" $t "show" (printf "%s-available" $key)) | safeHTMLAttr }}>Reserve a {{ $share.name }}</a>
+                <a href="#join" data-hs-pick="{{ $key }}" class="btn btn-primary" {{ partial "harvest-share/show.html" (dict "tokens" $t "show" (printf "%s-available" $key)) | safeHTMLAttr }}>Sign up for a {{ $share.name }}</a>
                 <a href="#join" data-hs-pick="{{ $key }}" class="btn btn-outline btn-primary" {{ partial "harvest-share/show.html" (dict "tokens" $t "show" (printf "%s-soldout" $key)) | safeHTMLAttr }}>Join the waitlist</a>
               </div>
             </div>
@@ -83,7 +82,7 @@
           </div>
           <div>
             <dt class="font-bold text-forest">Payment</dt>
-            <dd>In full when you register{{ if $d.payment.instalments }}, or {{ $d.payment.depositPercent }}% then and the balance by {{ $due.Format "January 2" }}{{ end }}.</dd>
+            <dd>In full when you sign up{{ if $d.payment.instalments }}, or {{ $d.payment.depositPercent }}% then and the balance by {{ $due.Format "January 2" }}{{ end }}. By {{ delimit $methodList ", " " or " }}.</dd>
           </div>
         </dl>
       </div>
@@ -129,88 +128,36 @@
       {{ with $terms }}<p class="mt-6">The details are in the <a href="{{ .RelPermalink }}" class="font-semibold text-primary underline underline-offset-4">full membership terms</a>.</p>{{ end }}
     </section>
 
-    {{/* ── Join: priority list, registration or waitlist ── */}}
+    {{/* ── Join: sign-up (or waitlist when the boxes are all spoken for) ── */}}
     <section id="join" class="bg-forest text-cream scroll-mt-4">
       <div class="max-w-2xl mx-auto px-6 py-14">
         <p id="hs-error" role="alert" tabindex="-1" class="mb-6 rounded-box bg-white text-error font-semibold px-4 py-3" hidden></p>
 
         {{/* Teaser: no forms yet, just a way to ask to be told */}}
         <div {{ partial "harvest-share/show.html" (dict "tokens" $t "show" "teaser") | safeHTMLAttr }}>
-          <h2 class="text-3xl font-bold">Registration opens {{ $opens.Format "January 2, 2006" }}</h2>
-          <p class="mt-3">We pack only {{ $d.capacity }} boxes a week, so places are limited. To hear as soon as registration opens, send us an email and we will let you know.</p>
-          {{ $subject := printf "Harvest Share %d: let me know when registration opens" (int $d.season) }}
+          <h2 class="text-3xl font-bold">Sign-ups open soon</h2>
+          <p class="mt-3">We pack only {{ $d.boxesPerWeek }} boxes a week, so places are limited. To hear as soon as sign-ups open, send us an email and we will let you know.</p>
+          {{ $subject := printf "Harvest Share %d: let me know when sign-ups open" (int $d.season) }}
           <a href="mailto:{{ $d.contactEmail }}?subject={{ $subject }}" class="mt-6 btn btn-accent btn-lg">Email me when it opens</a>
           <p class="mt-4 text-sm text-cream/80">Or write to <a href="mailto:{{ $d.contactEmail }}" class="underline underline-offset-4">{{ $d.contactEmail }}</a> with any questions.</p>
         </div>
 
-        {{/* Priority list */}}
-        <div {{ partial "harvest-share/show.html" (dict "tokens" $t "show" "priority") | safeHTMLAttr }}>
-          <h2 class="text-3xl font-bold">Join the priority list</h2>
-          <p class="mt-3">Registration opens {{ $opens.Format "Monday, January 2, 2006" }}. Leave your details and we will email you as soon as it does. It is free, and there is nothing to pay until you register.</p>
-          <form method="post" action="/api/harvest-share/signup" class="mt-6 space-y-4" data-hs-form="priority">
-            <div>
-              <label for="pl-name" class="block font-bold mb-1">Name</label>
-              <input id="pl-name" name="name" type="text" autocomplete="name" required maxlength="120" class="{{ $field }}" />
-            </div>
-            <div>
-              <label for="pl-email" class="block font-bold mb-1">Email</label>
-              <input id="pl-email" name="email" type="email" autocomplete="email" required maxlength="200" class="{{ $field }}" />
-            </div>
-            <fieldset>
-              <legend class="font-bold mb-1">Which share are you interested in?</legend>
-              {{ range $key := $d.order }}{{ $share := index $d.shares $key }}
-              <label class="flex items-center gap-3 py-1"><input type="radio" name="share" value="{{ $key }}" required class="radio radio-accent bg-white" /> {{ $share.name }} (${{ lang.FormatNumber 0 $share.price }}, {{ $share.pickups }} boxes, {{ $share.frequency }})</label>
-              {{ end }}
-              <label class="flex items-center gap-3 py-1"><input type="radio" name="share" value="either" class="radio radio-accent bg-white" /> Not sure yet</label>
-            </fieldset>
-            {{ partial "harvest-share/form-extras.html" (dict "id" "pl" "privacy" $privacy) }}
-            <button type="submit" class="btn btn-accent btn-lg">Join the priority list</button>
-          </form>
-        </div>
+        <div {{ partial "harvest-share/show.html" (dict "tokens" $t "show" "register soldout") | safeHTMLAttr }}>
+          <h2 class="text-3xl font-bold" {{ partial "harvest-share/show.html" (dict "tokens" $t "show" "register") | safeHTMLAttr }}>Sign up for the {{ $d.season }} Harvest Share</h2>
+          <h2 class="text-3xl font-bold" {{ partial "harvest-share/show.html" (dict "tokens" $t "show" "soldout") | safeHTMLAttr }}>Join the waitlist</h2>
+          <p class="mt-3" {{ partial "harvest-share/show.html" (dict "tokens" $t "show" "register") | safeHTMLAttr }}>Season: {{ $first.Format "Monday, January 2" }} to {{ $last.Format "Monday, January 2, 2006" }}, pickup at the farm. Nothing is paid online: we email you how to pay by {{ delimit $methodList ", " " or " }}.</p>
+          <p class="mt-3" {{ partial "harvest-share/show.html" (dict "tokens" $t "show" "soldout") | safeHTMLAttr }}>All {{ $d.boxesPerWeek }} of our weekly boxes are spoken for. Leave your details and we will contact you, in the order people joined, if a place comes up. It's free.</p>
 
-        {{/* Registration */}}
-        <div {{ partial "harvest-share/show.html" (dict "tokens" $t "show" "register") | safeHTMLAttr }}>
-          <h2 class="text-3xl font-bold">Reserve your harvest share</h2>
-          <p class="mt-3">Season: {{ $first.Format "Monday, January 2" }} to {{ $last.Format "Monday, January 2, 2006" }}. Pickup at the farm. Your share is confirmed as soon as your payment goes through.</p>
-          <form method="post" action="/api/harvest-share/register" class="mt-6 space-y-5" data-hs-form="register" data-deposit="{{ $d.payment.depositPercent }}" data-due="{{ $due.Format "January 2, 2006" }}">
-            <fieldset>
-              <legend class="font-bold mb-1">Choose your share</legend>
-              {{ range $key := $d.order }}{{ $share := index $d.shares $key }}
-              <label class="flex items-start gap-3 py-1">
-                <input type="radio" name="share" value="{{ $key }}" required class="radio radio-accent bg-white mt-1"
-                       data-name="{{ $share.name }}" data-price="{{ $share.price }}" data-pickups="{{ $share.pickups }}" data-frequency="{{ $share.frequency }}" />
-                <span><strong>{{ $share.name }}</strong>: ${{ lang.FormatNumber 0 $share.price }} for {{ $share.pickups }} boxes, {{ $share.frequency }}
-                  <span class="block text-sm text-cream/80" data-hs-remaining="{{ $key }}" data-limit="{{ $share.limit }}">{{ $share.limit }} memberships available</span></span>
-              </label>
-              {{ end }}
-            </fieldset>
-            <fieldset>
-              <legend class="font-bold mb-1">How would you like to pay?</legend>
-              <label class="flex items-center gap-3 py-1"><input type="radio" name="plan" value="full" checked class="radio radio-accent bg-white" /> Pay in full now</label>
-              {{ if $d.payment.instalments }}
-              <label class="flex items-center gap-3 py-1" data-hs-instalment><input type="radio" name="plan" value="instalment" class="radio radio-accent bg-white" /> {{ $d.payment.depositPercent }}% now, and the balance by {{ $due.Format "January 2, 2006" }}</label>
-              {{ end }}
-              <div class="overflow-x-auto mt-3">
-                <table class="table bg-white text-base-content rounded-box">
-                  <thead><tr><th scope="col">Payment option</th>{{ range $d.order }}{{ with index $d.shares . }}<th scope="col">{{ .name }}</th>{{ end }}{{ end }}</tr></thead>
-                  <tbody>
-                    <tr><th scope="row" class="font-normal">Pay in full</th>{{ range $d.order }}{{ with index $d.shares . }}<td>${{ lang.FormatNumber 0 .price }}</td>{{ end }}{{ end }}</tr>
-                    {{ if $d.payment.instalments }}
-                    <tr data-hs-instalment><th scope="row" class="font-normal">At registration ({{ $d.payment.depositPercent }}%)</th>{{ range $d.order }}{{ with index $d.shares . }}<td>${{ lang.FormatNumber 0 (div (mul .price $d.payment.depositPercent) 100) }}</td>{{ end }}{{ end }}</tr>
-                    <tr data-hs-instalment><th scope="row" class="font-normal">Balance due {{ $due.Format "January 2" }}</th>{{ range $d.order }}{{ with index $d.shares . }}<td>${{ lang.FormatNumber 0 (sub .price (div (mul .price $d.payment.depositPercent) 100)) }}</td>{{ end }}{{ end }}</tr>
-                    {{ end }}
-                  </tbody>
-                </table>
+          <form method="post" action="/api/harvest-share/register" class="mt-6 space-y-5" data-hs-form="register" data-deposit="{{ $d.payment.depositPercent }}" data-due="{{ $due.Format "January 2, 2006" }}" data-pay-days="{{ $d.payment.firstPaymentDays }}">
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label for="rg-first" class="block font-bold mb-1">First name</label>
+                <input id="rg-first" name="first_name" type="text" autocomplete="given-name" required maxlength="80" class="{{ $field }}" />
               </div>
-            </fieldset>
-            <fieldset data-hs-methods hidden>
-              <legend class="font-bold mb-1">Payment method</legend>
-              <label class="flex items-center gap-3 py-1"><input type="radio" name="method" value="card" checked class="radio radio-accent bg-white" /> Card, on our payment provider's secure page</label>
-              <label class="flex items-center gap-3 py-1"><input type="radio" name="method" value="etransfer" class="radio radio-accent bg-white" /> Interac e-transfer (we hold your share for {{ $d.payment.etransferHoldDays }} days while it arrives)</label>
-            </fieldset>
-            <div>
-              <label for="rg-name" class="block font-bold mb-1">Name</label>
-              <input id="rg-name" name="name" type="text" autocomplete="name" required maxlength="120" class="{{ $field }}" />
+              <div>
+                <label for="rg-last" class="block font-bold mb-1">Last name</label>
+                <input id="rg-last" name="last_name" type="text" autocomplete="family-name" required maxlength="80" class="{{ $field }}" />
+              </div>
             </div>
             <div>
               <label for="rg-email" class="block font-bold mb-1">Email</label>
@@ -218,54 +165,52 @@
             </div>
             <div>
               <label for="rg-phone" class="block font-bold mb-1">Phone</label>
-              <input id="rg-phone" name="phone" type="tel" autocomplete="tel" required maxlength="40" class="{{ $field }}" />
+              <input id="rg-phone" name="phone" type="tel" autocomplete="tel" required maxlength="40" class="{{ $field }}" aria-describedby="rg-phone-help" />
+              <p id="rg-phone-help" class="mt-1 text-sm text-cream/80">A mobile number if you'd like texts.</p>
             </div>
-            <label class="flex items-start gap-3"><input type="checkbox" name="terms" value="yes" required class="checkbox checkbox-accent bg-white mt-1" />
-              <span>I accept the {{ with $terms }}<a href="{{ .RelPermalink }}" target="_blank" rel="noopener" class="underline underline-offset-4">membership terms</a>{{ else }}membership terms{{ end }}. (required)</span></label>
-            {{ partial "harvest-share/form-extras.html" (dict "id" "rg" "privacy" $privacy) }}
-            <p class="rounded-box bg-cream text-forest font-bold px-4 py-3" data-hs-summary aria-live="polite">Choose a share to see what you will pay today.</p>
-            <button type="submit" class="btn btn-accent btn-lg" data-hs-submit>Continue to payment</button>
-            <p class="text-sm text-cream/80">Card payments are taken on our payment provider's secure page. We never see or store your card details.</p>
-          </form>
-        </div>
-
-        {{/* Registration is open but payments aren't switched on yet */}}
-        <div {{ partial "harvest-share/show.html" (dict "tokens" $t "show" "register-off") | safeHTMLAttr }}>
-          <h2 class="text-3xl font-bold">Reserve your harvest share</h2>
-          <p class="mt-3">Online registration isn't quite ready. To reserve a share, please email <a href="mailto:{{ $d.contactEmail }}" class="underline underline-offset-4">{{ $d.contactEmail }}</a>.</p>
-        </div>
-
-        {{/* Waitlist, for whichever shares have sold out */}}
-        <div {{ partial "harvest-share/show.html" (dict "tokens" $t "show" "waitlist") | safeHTMLAttr }} class="mt-12 first:mt-0" data-hs-waitlist>
-          <h2 class="text-3xl font-bold">Join the waitlist</h2>
-          <p class="mt-3">If a place comes up, we contact people on the waitlist in the order they joined. It is free. We never take a payment automatically, and we can't promise that a place will become available.</p>
-          <form method="post" action="/api/harvest-share/signup" class="mt-6 space-y-4" data-hs-form="waitlist">
             <fieldset>
-              <legend class="font-bold mb-1">Which waitlist?</legend>
+              <legend class="font-bold mb-1">How should we remind you about pickups and keep you posted?</legend>
+              <label class="flex items-center gap-3 py-1"><input type="checkbox" name="notify_email" value="yes" checked class="checkbox checkbox-accent bg-white" /> By email</label>
+              <label class="flex items-start gap-3 py-1"><input type="checkbox" name="notify_sms" value="yes" class="checkbox checkbox-accent bg-white mt-1" />
+                <span>By text message <span class="block text-sm text-cream/80">Usual message rates apply. Reply STOP to any text to stop them.</span></span></label>
+            </fieldset>
+            <fieldset>
+              <legend class="font-bold mb-1">Choose your share</legend>
               {{ range $key := $d.order }}{{ $share := index $d.shares $key }}
-              <label class="flex items-center gap-3 py-1" {{ partial "harvest-share/show.html" (dict "tokens" $t "show" (printf "%s-soldout" $key)) | safeHTMLAttr }}><input type="radio" name="share" value="{{ $key }}" required class="radio radio-accent bg-white" /> {{ $share.name }} (sold out)</label>
+              <label class="flex items-start gap-3 py-1">
+                <input type="radio" name="share" value="{{ $key }}" required class="radio radio-accent bg-white mt-1"
+                       data-name="{{ $share.name }}" data-price="{{ $share.price }}" data-pickups="{{ $share.pickups }}" data-frequency="{{ $share.frequency }}" />
+                <span><strong>{{ $share.name }}</strong>: ${{ lang.FormatNumber 0 $share.price }} for {{ $share.pickups }} boxes, {{ $share.frequency }}
+                  <span class="block text-sm text-cream/80" data-hs-remaining="{{ $key }}" hidden></span></span>
+              </label>
               {{ end }}
             </fieldset>
-            <div>
-              <label for="wl-name" class="block font-bold mb-1">Name</label>
-              <input id="wl-name" name="name" type="text" autocomplete="name" required maxlength="120" class="{{ $field }}" />
-            </div>
-            <div>
-              <label for="wl-email" class="block font-bold mb-1">Email</label>
-              <input id="wl-email" name="email" type="email" autocomplete="email" required maxlength="200" class="{{ $field }}" />
-            </div>
-            <div>
-              <label for="wl-phone" class="block font-bold mb-1">Phone <span class="font-normal">(optional)</span></label>
-              <input id="wl-phone" name="phone" type="tel" autocomplete="tel" maxlength="40" class="{{ $field }}" />
-            </div>
-            {{ partial "harvest-share/form-extras.html" (dict "id" "wl" "privacy" $privacy) }}
-            <button type="submit" class="btn btn-accent btn-lg">Join the waitlist</button>
+            <fieldset>
+              <legend class="font-bold mb-1">How would you like to pay?</legend>
+              <label class="flex items-center gap-3 py-1"><input type="radio" name="plan" value="full" checked class="radio radio-accent bg-white" /> In full</label>
+              {{ if $d.payment.instalments }}
+              <label class="flex items-center gap-3 py-1" data-hs-instalment><input type="radio" name="plan" value="instalments" class="radio radio-accent bg-white" /> {{ $d.payment.depositPercent }}% now, and the balance by {{ $due.Format "January 2, 2006" }}</label>
+              {{ end }}
+              <div class="mt-3 flex flex-wrap gap-x-6">
+                {{ range $i, $m := $d.payment.methods }}
+                <label class="flex items-center gap-3 py-1"><input type="radio" name="method" value="{{ $m }}" {{ if eq $i 0 }}checked{{ end }} class="radio radio-accent bg-white" /> {{ index $methodNames $m }}</label>
+                {{ end }}
+              </div>
+            </fieldset>
+            {{ with $terms }}
+            <input type="hidden" name="terms_shown" value="yes" />
+            <label class="flex items-start gap-3"><input type="checkbox" name="terms" value="yes" required class="checkbox checkbox-accent bg-white mt-1" />
+              <span>I accept the <a href="{{ .RelPermalink }}" target="_blank" rel="noopener" class="underline underline-offset-4">membership terms</a>. (required)</span></label>
+            {{ end }}
+            {{ partial "harvest-share/form-extras.html" (dict "id" "rg" "privacy" $privacy) }}
+            <p class="rounded-box bg-cream text-forest font-bold px-4 py-3" data-hs-summary aria-live="polite" hidden></p>
+            <button type="submit" class="btn btn-accent btn-lg" data-hs-submit>Sign up</button>
           </form>
         </div>
 
         <div {{ partial "harvest-share/show.html" (dict "tokens" $t "show" "closed") | safeHTMLAttr }}>
           <h2 class="text-3xl font-bold">The {{ $d.season }} season has finished</h2>
-          <p class="mt-3">Thank you to this year's members. To hear about next season, sign up to our newsletter below.</p>
+          <p class="mt-3">Thank you to this year's members. To hear about next season, write to <a href="mailto:{{ $d.contactEmail }}" class="underline underline-offset-4">{{ $d.contactEmail }}</a>.</p>
         </div>
       </div>
     </section>

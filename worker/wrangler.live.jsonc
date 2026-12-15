@@ -1,20 +1,19 @@
-// The Cloudflare settings for when the Harvest Share goes live (forms, payments, admin page).
+// The Cloudflare settings for the live Harvest Share (sign-up form, admin pages, email and texts).
 // While the page is a teaser the site deploys with the static-only wrangler.jsonc. To go live,
 // copy this file over wrangler.jsonc after the one-time setup (README, "Harvest Share").
 {
   "name": "elphinstone-farm",
   "compatibility_date": "2025-01-01",
-  // The site is static files. The Worker only handles the Harvest Share forms, payments and
-  // admin page (worker/index.mjs); every other address is served straight from ./public.
+  // The site is static files. The Worker only handles /api/* and /admin/* (worker/index.mjs);
+  // every other address is served straight from ./public.
   "main": "worker/index.mjs",
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
     "run_worker_first": ["/api/*", "/admin/*"]
   },
-  // Priority list, waitlist and memberships. Create it once with
-  // `npx wrangler d1 create harvest-share`, paste the id it prints below, then load
-  // worker/schema.sql (see README, "Harvest Share").
+  // Members, payments and messages. Create it once with `npx wrangler d1 create harvest-share`,
+  // paste the id it prints below, then load worker/schema.sql (see README, "Harvest Share").
   "d1_databases": [
     {
       "binding": "DB",
@@ -22,8 +21,8 @@
       "database_id": "REPLACE_WITH_D1_DATABASE_ID"
     }
   ],
-  // Once a day (09:00 Pacific in winter): release reservations that ran out and send balance reminders.
+  // Every minute: send queued emails and texts, and queue pickup reminders when they are due.
   "triggers": {
-    "crons": ["0 17 * * *"]
+    "crons": ["* * * * *"]
   }
 }

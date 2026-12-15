@@ -2,79 +2,79 @@
 --   npx wrangler d1 execute harvest-share --remote --file worker/schema.sql
 -- Safe to run again: it only creates what is missing.
 
--- Priority list and sold-out waitlist sign-ups. No payment is ever attached to these.
-CREATE TABLE IF NOT EXISTS signups (
-  id          INTEGER PRIMARY KEY AUTOINCREMENT,
-  season      INTEGER NOT NULL,
-  list        TEXT NOT NULL CHECK (list IN ('priority', 'waitlist')),
-  share       TEXT NOT NULL,              -- family | couples | either
-  name        TEXT NOT NULL,
-  email       TEXT NOT NULL,
-  phone       TEXT,
-  news_opt_in INTEGER NOT NULL DEFAULT 0,
-  created_at  INTEGER NOT NULL,           -- milliseconds since 1970
-  notified_at INTEGER,                    -- when we told them registration had opened
-  UNIQUE (season, list, share, email)
-);
-
--- One row per reservation or membership.
---   held      a card checkout is in progress; the place is kept until expires_at
---   pending   waiting for an e-transfer; the place is kept until expires_at
---   confirmed registration payment received; the place is taken
---   released  the hold ran out or the payment failed
---   cancelled cancelled by the farm
---   review    money arrived after the place had gone to someone else; needs a person
-CREATE TABLE IF NOT EXISTS memberships (
-  id               TEXT PRIMARY KEY,
+-- One row per member, and per person on the waitlist.
+--   active     has a place (counts against the ten boxes a week), whether or not they have paid yet
+--   waitlist   asked for a share when none was left
+--   cancelled  no longer a member; their place is free again
+CREATE TABLE IF NOT EXISTS members (
+  id               TEXT PRIMARY KEY,        -- random; also used in the thank-you link
   season           INTEGER NOT NULL,
-  share            TEXT NOT NULL,          -- family | couples
-  name             TEXT NOT NULL,
+  first_name       TEXT NOT NULL,
+  last_name        TEXT NOT NULL,
   email            TEXT NOT NULL,
-  phone            TEXT NOT NULL,
-  plan             TEXT NOT NULL CHECK (plan IN ('full', 'instalment')),
-  method           TEXT NOT NULL CHECK (method IN ('card', 'etransfer')),
-  price            INTEGER NOT NULL,       -- season price, in cents
-  amount_paid      INTEGER NOT NULL DEFAULT 0,
-  status           TEXT NOT NULL,
-  pickup_group     TEXT,                   -- A or B, for every-other-week shares
+  phone            TEXT NOT NULL,           -- as the member typed it
+  phone_e164       TEXT,                    -- +16045551234, for texts; NULL if it couldn't be read
+  notify_email     INTEGER NOT NULL DEFAULT 1,
+  notify_sms       INTEGER NOT NULL DEFAULT 0,
+  share            TEXT NOT NULL,           -- full (weekly) | half (every other week)
+  pickup_group     TEXT,                    -- A or B, for half shares
+  status           TEXT NOT NULL CHECK (status IN ('active', 'waitlist', 'cancelled')),
+  price            INTEGER NOT NULL,        -- season price in cents; can be changed on the admin page
+  payment_plan     TEXT NOT NULL DEFAULT 'full' CHECK (payment_plan IN ('full', 'instalments')),
+  preferred_method TEXT,                    -- etransfer | cheque | cash, as chosen on the form
   news_opt_in      INTEGER NOT NULL DEFAULT 0,
-  terms_accepted_at INTEGER NOT NULL,
-  expires_at       INTEGER,                -- for held and pending rows
-  checkout_session TEXT,
-  balance_token    TEXT NOT NULL,
-  created_at       INTEGER NOT NULL,
-  confirmed_at     INTEGER,
-  reminder_sent_at INTEGER
+  notes            TEXT,                    -- for the farm only
+  source           TEXT NOT NULL DEFAULT 'web', -- web | admin
+  terms_accepted_at INTEGER,
+  created_at       INTEGER NOT NULL,        -- milliseconds since 1970
+  cancelled_at     INTEGER
 );
-CREATE INDEX IF NOT EXISTS memberships_season ON memberships (season, share, status);
+CREATE INDEX IF NOT EXISTS members_season ON members (season, status, share, pickup_group);
+CREATE INDEX IF NOT EXISTS members_phone ON members (phone_e164);
 
--- Every payment counted, keyed by the payment provider's own id so a repeated notification
--- can never be counted twice.
+-- Money received, entered by hand on the admin page. A member can pay in as many parts as they
+-- like; their balance is their price minus the payments that haven't been voided.
 CREATE TABLE IF NOT EXISTS payments (
-  id            TEXT PRIMARY KEY,
-  membership_id TEXT NOT NULL,
-  kind          TEXT NOT NULL,             -- registration | balance
-  method        TEXT NOT NULL,
-  amount        INTEGER NOT NULL,          -- cents
-  created_at    INTEGER NOT NULL
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  member_id   TEXT NOT NULL,
+  amount      INTEGER NOT NULL,             -- cents; negative for a refund
+  method      TEXT NOT NULL CHECK (method IN ('etransfer', 'cheque', 'cash', 'other')),
+  received_on TEXT NOT NULL,                -- YYYY-MM-DD
+  reference   TEXT,                         -- cheque number, e-transfer reference
+  note        TEXT,
+  created_at  INTEGER NOT NULL,
+  voided_at   INTEGER                       -- entered by mistake; no longer counted
 );
+CREATE INDEX IF NOT EXISTS payments_member ON payments (member_id);
 
--- Daily counts for the page (visits, sign-ups, checkout starts, confirmed payments).
--- Counts only: nothing here identifies a person.
-CREATE TABLE IF NOT EXISTS events (
-  day   TEXT NOT NULL,
-  type  TEXT NOT NULL,
-  count INTEGER NOT NULL DEFAULT 0,
-  PRIMARY KEY (day, type)
+-- Every email and text the site sends or tries to send. Messages are queued here first and sent
+-- a few at a time (on the spot, and by the timer every minute), so a message to everyone never
+-- runs into the Worker's per-request limits. dedupe_key stops a reminder going out twice.
+CREATE TABLE IF NOT EXISTS deliveries (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  member_id   TEXT,                         -- NULL for notes to the farm
+  kind        TEXT NOT NULL,                -- confirmation | reminder | message | farm
+  channel     TEXT NOT NULL CHECK (channel IN ('email', 'sms')),
+  recipient   TEXT NOT NULL,
+  subject     TEXT,
+  body        TEXT NOT NULL,
+  status      TEXT NOT NULL,                -- queued | sending | sent | failed | not-configured
+  detail      TEXT,
+  provider_id TEXT,
+  attempts    INTEGER NOT NULL DEFAULT 0,
+  dedupe_key  TEXT UNIQUE,
+  created_at  INTEGER NOT NULL,
+  sent_at     INTEGER
 );
+CREATE INDEX IF NOT EXISTS deliveries_status ON deliveries (status, id);
+CREATE INDEX IF NOT EXISTS deliveries_member ON deliveries (member_id);
 
--- Every email the site has tried to send.
-CREATE TABLE IF NOT EXISTS outbox (
-  id         INTEGER PRIMARY KEY AUTOINCREMENT,
-  recipient  TEXT NOT NULL,
-  subject    TEXT NOT NULL,
-  body       TEXT NOT NULL,
-  status     TEXT NOT NULL,                -- sent | failed | not-configured
-  detail     TEXT,
-  created_at INTEGER NOT NULL
+-- Texts people send to the farm's Twilio number.
+CREATE TABLE IF NOT EXISTS inbox (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  from_number TEXT NOT NULL,
+  member_id   TEXT,
+  body        TEXT NOT NULL,
+  provider_id TEXT UNIQUE,
+  created_at  INTEGER NOT NULL
 );

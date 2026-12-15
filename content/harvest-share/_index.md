@@ -48,7 +48,7 @@ faq:
   - q: "Where and when do I pick up?"
     a: "Pickup is at the farm on Thursdays, from April 8 to September 30, 2027. Full Shares collect every week. Half Shares collect every other week, and your confirmation email lists your dates. We will send the pickup time window and instructions before the season starts."
   - q: "When do I pay?"
-    a: "Either the full amount when you register, or half when you register and the other half by March 15, 2027. Your share is confirmed once the registration payment is received. Joining the priority list or the waitlist is free."
+    a: "Either the full amount when you sign up, or half when you sign up and the other half by March 15, 2027. We take e-transfer, cheque or cash, and nothing is paid online: after you sign up we email you how to pay. Joining the waitlist is free."
   - q: "Is there a smaller share?"
     a: "If there is enough interest, we may add a Quarter Share: one box a month. It would carry a small extra charge to cover the added admin. If you would like one, let us know when you get in touch."
   - q: "What if I miss a week?"

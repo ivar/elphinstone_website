@@ -96,67 +96,75 @@ Project pages can list their open tasks from our task tracker, [OpenProject](htt
 
 ## Harvest Share
 
-The Harvest Share (CSA) section lives at `/harvest-share/`, with a feature on the home page and a link in the navigation.
+The Harvest Share (CSA) section lives at `/harvest-share/`, with a feature on the home page and a link in the navigation. Members sign up on the website (or are added on the admin page), pay by e-transfer, cheque or cash, which the farm records by hand, and get email and/or text reminders before each pickup.
 
 | What | Where |
 |---|---|
-| Prices, limits, dates, payment options | `data/harvest_share.json` |
+| Prices, dates, boxes a week, payment and reminder options | `data/harvest_share.json` |
 | The words on the page, the FAQ, photo names | `content/harvest-share/_index.md` |
 | Membership terms (a skeleton; unpublished until `draft: true` is removed) | `content/harvest-share/terms.md` |
 | Photos | `assets/images/harvest-share/` |
 | Page templates | `layouts/harvest-share/`, `layouts/partials/harvest-share/`, `static/js/harvest-share.js` |
-| Forms, limits, payments, emails, admin page | `worker/index.mjs` (a Cloudflare Worker) and `worker/schema.sql` (its D1 database) |
+| Sign-ups, places, payments, email, texts, admin pages | `worker/index.mjs` (a Cloudflare Worker) and `worker/schema.sql` (its D1 database) |
 
-### Teaser (current)
+### Shares and places
 
-`"state": "teaser"` in `data/harvest_share.json` shows the page, the prices and the FAQ with no forms: the "join" section asks people to email `contactEmail` to hear when registration opens, and the page makes no calls to the Worker. The site deploys as plain static files with `wrangler.jsonc`; the Worker's settings wait in `worker/wrangler.live.jsonc`.
+A **Full Share** collects a box every week; a **Half Share** collects one every other week, in pickup group A (starting on the first pickup) or B (a week later). The farm packs at most `boxesPerWeek` (10) boxes a week, so the limit is: weekly shares + group A shares ≤ 10, and weekly shares + group B shares ≤ 10. A new Half Share goes to whichever group has more room. When there is no room for the share someone picks, the form puts them on the waitlist instead. The check and the place are taken in one database statement, so two people signing up at once can't both get the last box.
 
-To go live: do the one-time setup below, copy `worker/wrangler.live.jsonc` over `wrangler.jsonc` (with the real database id), set `"state"` to `"auto"`, and push. Remember to add the people who emailed to the priority list, or write to them yourself.
-
-**Before going live, the Worker's limits need reworking.** The farm's limit is boxes per week (`capacity`: 10): a Full Share takes one box every week, and two Half Shares in opposite pickup groups share one weekly box. The Worker still counts memberships (at most `capacity` in total, and each share's `limit`), so as set up it never packs more than ten boxes but stops at ten households even when some are Half Shares. Rework the availability count and the reservation statements in `worker/index.mjs` to count boxes per pickup group (a Full Share counts in both groups, a Half Share in its own), still in a single statement. A Quarter Share (one box a month) is a possible later addition, with a small admin charge.
+A Quarter Share (one box a month) is a possible later addition, with a small admin charge.
 
 ### The states
 
-With `"state": "auto"` the page follows the calendar: **priority list** until `registrationOpens`, then **registration open**. Each share shows its own live count and turns into a **waitlist** when it sells out; when every share is gone the main buttons become "Join the waitlist". Set `"state"` to `"priority"`, `"open"` or `"closed"` to force one. The home page feature follows the same state.
+`"state"` in `data/harvest_share.json`:
 
-The site is static, so the wording baked into the pages only changes when the site is rebuilt: push a commit (or re-run the Cloudflare build) on the day registration opens. Visitors' browsers correct the state and the counts from the live numbers either way, and the server refuses anything the state doesn't allow.
+- `"teaser"`: the page without the form; people email `contactEmail` to hear when sign-ups open. Nothing calls the Worker. Use this while the setup below isn't done.
+- `"auto"` (or `"open"`): sign-ups open until the last pickup, then closed.
+- `"closed"`: season over.
 
-### One-time setup
+The wording baked into the pages only changes when the site is rebuilt. Visitors' browsers correct the places left and switch to the waitlist from the live numbers either way, and the server refuses anything the state doesn't allow.
 
-Nothing below is done yet. Until it is, keep the page in the teaser state and deploy with the static-only `wrangler.jsonc`: the Worker deploy needs the database id.
+### One-time setup (to go live)
 
-1. Create the database and load its tables:
+1. **Database.** Create it and load its tables:
    ```bash
    npx wrangler d1 create harvest-share        # paste the id it prints into worker/wrangler.live.jsonc
    npx wrangler d1 execute harvest-share --remote --file worker/schema.sql
    ```
-2. Set the secrets (`npx wrangler secret put NAME`, or in the Cloudflare dashboard):
-   - `ADMIN_PASSWORD`: for the admin page. Use a long passphrase.
-   - `RESEND_API_KEY` and `EMAIL_FROM` (for example `Elphinstone Farm <harvest@elphinstone.farm>`): email goes out through [Resend](https://resend.com), which needs the sending domain verified. Without these, emails are recorded on the admin page but not sent.
-   - `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET`: card payments. In Stripe, add a webhook to `https://elphinstone.farm/api/harvest-share/stripe-webhook` for the events `checkout.session.completed`, `checkout.session.expired`, `checkout.session.async_payment_succeeded` and `checkout.session.async_payment_failed`; the webhook's signing secret is `STRIPE_WEBHOOK_SECRET`. Start with Stripe's test-mode keys.
-   - Optional: `ADMIN_EMAIL` (where farm notifications go; default is `contactEmail`), `HARVEST_SHARE_STATE` (force a state on a staging deployment).
-3. For e-transfer instead of, or as well as, cards: set `payment.etransfer` to `true` and `payment.etransferEmail` in `data/harvest_share.json`. A reservation is then held for `etransferHoldDays` and confirmed when you record the payment on the admin page.
+2. **Admin password.** `npx wrangler secret put ADMIN_PASSWORD` (a long passphrase). Optional: `ADMIN_EMAIL`, where sign-up notices and forwarded texts go (default `contactEmail`).
+3. **Email** through [Resend](https://resend.com): add and verify the `elphinstone.farm` domain (Resend gives DNS records to add in Cloudflare), create an API key, then set `RESEND_API_KEY` and `EMAIL_FROM` (for example `Elphinstone Farm <harvest@elphinstone.farm>`). Replies go to `contactEmail`.
+4. **Texts** through [Twilio](https://www.twilio.com): buy a Canadian number with SMS, then set `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` and `TWILIO_FROM` (the number as `+1604…`, or a Messaging Service id starting `MG`). On the number's settings, set "A message comes in" to webhook `https://elphinstone.farm/api/harvest-share/sms` (HTTP POST). Twilio handles STOP and START replies itself; the site keeps each member's text setting in step.
+5. **Payment details** in `data/harvest_share.json`: `payment.etransferEmail` (the address e-transfers go to), `chequePayableTo`, `methods`, `firstPaymentDays`.
+6. **Switch on:** copy `worker/wrangler.live.jsonc` over `wrangler.jsonc`, set `"state": "auto"`, commit and push.
 
-The priority list needs only step 1, `ADMIN_PASSWORD` and (to send acknowledgements) the email keys.
+Until email or texts are set up, every message is still recorded on the admin page (marked "not-configured") and nothing is lost.
 
-### Admin page
+### Admin pages
 
-`https://elphinstone.farm/admin/harvest-share` (any user name, the `ADMIN_PASSWORD`). It shows places left, every membership and reservation with payment status, amount paid and balance, the priority list and waitlist, page activity counts and recent emails. From it you can download both lists as spreadsheets, record an e-transfer or balance payment, cancel a membership, move a Couples Share to the other pickup group, and email the priority list when registration opens. Refunds are made in Stripe or by e-transfer, not from this page.
+`https://elphinstone.farm/admin/harvest-share` (any user name, the `ADMIN_PASSWORD`):
 
-### How the limits are kept
+- **Members:** places left, boxes at the next pickup, money received and outstanding; every member with contact details, reminder choices, price, paid and balance; the waitlist with a "Give a place" button; CSV downloads of members and payments.
+- **A member's page:** record a payment (any amount, any number of times; cash, cheque, e-transfer or other; with a reference such as a cheque number; a negative amount for a refund) and optionally send a receipt; void a payment entered by mistake; edit their details, share, pickup group and price; cancel; send them an email or text; see every message to and from them.
+- **Add a member:** for sign-ups in person or by phone.
+- **Pickup lists:** who collects on each date, with phone numbers and anything owing, ready to print.
+- **Messages:** send an email and/or text now to all members, one share, one pickup group, everyone picking up next, everyone with a balance owing, or the waitlist (`{first_name}`, `{name}`, `{share}`, `{balance}` are filled in for each person); see texts people have sent to the farm's number, and every message sent.
 
-The share limits and the overall limit are checked in the same database statement that takes the place, so simultaneous checkouts cannot oversell. A card checkout holds its place for `checkoutHoldMinutes`; the hold is released if the payment fails, is abandoned or expires. A payment is counted once however many times Stripe reports it. If money arrives after a hold has lapsed and the share has since filled, the membership is marked `review` and the farm is emailed, rather than going over the limit.
+Group messages go only by the ways each member chose. Pickup reminders go out automatically at `reminders.hour` (17:00) the day before each pickup.
+
+### How messages are sent
+
+Every email and text is first written to the `deliveries` table, then sent a few at a time, straight away and by the timer that runs every minute. This keeps a message to every member inside the Worker's limits, retries a failed send up to three times, and (with a key per message) makes sure a reminder or a double-clicked message never goes out twice.
 
 ### Trying it locally
 
 ```bash
-npm run build   # or: hugo
+cp worker/wrangler.live.jsonc wrangler.jsonc   # on a branch, until the site has gone live
+npm run build
 npx wrangler d1 execute harvest-share --local --file worker/schema.sql
-npx wrangler dev --var ADMIN_PASSWORD:test --var HARVEST_SHARE_STATE:open
+npx wrangler dev --test-scheduled --var ADMIN_PASSWORD:test --var HARVEST_SHARE_STATE:open
 ```
 
-`hugo server` (`npm run dev`) shows the pages but not the forms or live counts, which need the Worker.
+Without Resend and Twilio keys, messages are recorded on the admin page but not sent. `curl "localhost:8787/__scheduled?cron=*+*+*+*+*"` runs the timer once. `hugo server` (`npm run dev`) shows the pages but not the form or live counts, which need the Worker.
 
 ### Next season
 
-Edit `data/harvest_share.json` (`season`, dates, prices, limits) and the copy in `content/harvest-share/_index.md`. Records are kept per season, so last year's members and lists stay in the database and the counts start again from zero.
+Edit `data/harvest_share.json` (`season`, dates, prices) and the copy in `content/harvest-share/_index.md`. Records are kept per season, so last year's members stay in the database and the counts start again from zero.
