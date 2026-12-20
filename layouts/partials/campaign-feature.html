@@ -1,0 +1,15 @@
+{{- /*
+  Home page banner for the Save the Blueberries campaign. Its words are the `feature` block in
+  content/save-the-blueberries.md; without that block (or the page) nothing is shown.
+*/ -}}
+{{ with site.GetPage "/save-the-blueberries" }}
+{{ $url := .RelPermalink }}
+{{ with .Params.feature }}
+<a href="{{ $url }}" class="group block rounded-box bg-primary text-primary-content shadow-md px-6 py-6 max-w-3xl mx-auto mb-6 transition hover:shadow-xl hover:-translate-y-0.5">
+  <p class="text-sm font-bold tracking-widest uppercase text-accent">{{ .eyebrow }}</p>
+  <p class="mt-1 font-serif text-2xl font-bold">{{ .heading }}</p>
+  <p class="mt-2">{{ .text }}</p>
+  <span class="mt-4 btn btn-accent">{{ .button }}</span>
+</a>
+{{ end }}
+{{ end }}

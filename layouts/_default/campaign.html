@@ -1,0 +1,93 @@
+{{- /*
+  A campaign page with a summary box, yes/no lists and a grouped FAQ (used by
+  content/save-the-blueberries.md, which holds every word).
+*/ -}}
+{{ define "main" }}
+<div class="min-h-screen flex flex-col">
+  <div class="bg-linear-to-b from-white to-[#e3e6e7] flex-1">
+    {{ partial "page-header.html" . }}
+
+    <div class="max-w-3xl mx-auto px-6 py-10">
+      {{ with .Params.eyebrow }}<p class="text-sm font-bold tracking-widest uppercase text-secondary">{{ . }}</p>{{ end }}
+      <h1 class="mt-1 text-3xl sm:text-4xl font-bold text-primary wrap-break-word">{{ .Params.heading | default .Title }}</h1>
+      <div class="page-content mt-6 text-lg">{{ .Content }}</div>
+
+      {{ with .Params.glance }}
+      <section aria-labelledby="glance-heading" class="mt-8 rounded-box bg-forest text-cream shadow-md px-6 py-6">
+        <h2 id="glance-heading" class="font-serif text-2xl font-bold">Drop-off at a glance</h2>
+        <dl class="mt-4 grid grid-cols-1 sm:grid-cols-[6rem_1fr] gap-x-4 gap-y-3">
+          {{ range . }}
+          <dt class="text-sm font-bold tracking-widest uppercase text-accent sm:pt-1">{{ .label }}</dt>
+          <dd class="[&_a]:underline [&_a]:underline-offset-4">{{ .text | markdownify }}</dd>
+          {{ end }}
+        </dl>
+      </section>
+      {{ end }}
+
+      {{ if or .Params.yes .Params.no }}
+      <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-6">
+        {{ with .Params.yes }}
+        <section class="rounded-box bg-white border border-forest/20 px-6 py-5">
+          <h2 class="font-serif text-xl font-bold text-forest">{{ .heading }}</h2>
+          <ul class="mt-3 list-disc pl-5 space-y-1">{{ range .items }}<li>{{ . }}</li>{{ end }}</ul>
+        </section>
+        {{ end }}
+        {{ with .Params.no }}
+        <section class="rounded-box bg-white border border-forest/20 px-6 py-5">
+          <h2 class="font-serif text-xl font-bold text-forest">{{ .heading }}</h2>
+          <ul class="mt-3 list-disc pl-5 space-y-1">{{ range .items }}<li>{{ . }}</li>{{ end }}</ul>
+        </section>
+        {{ end }}
+      </div>
+      {{ end }}
+
+      {{ with .Params.info }}
+      <aside aria-labelledby="info-heading" class="mt-6 rounded-box bg-white border-l-8 border-accent shadow-sm px-6 py-5">
+        <h2 id="info-heading" class="font-serif text-xl font-bold text-forest">{{ .heading }}</h2>
+        <div class="page-content mt-2 space-y-3">
+          {{ range .paragraphs }}<p>{{ . | markdownify }}</p>{{ end }}
+          {{ with .sightings }}
+          <p>{{ $.Params.info.sightingsLabel }}
+            {{ range $i, $s := . }}{{ if $i }} and {{ end }}<a href="{{ $s.url }}" rel="noopener">{{ $s.text }}</a>{{ end }}.</p>
+          {{ end }}
+        </div>
+        {{ with .link }}<a href="{{ .url }}" class="mt-4 btn btn-primary">{{ .text }}</a>{{ end }}
+      </aside>
+      {{ end }}
+
+      {{ with .Params.faq }}
+      <h2 class="mt-12 text-3xl font-bold text-primary">Questions and answers</h2>
+      <nav aria-label="Question topics" class="mt-3 flex flex-wrap gap-2">
+        {{ range . }}<a href="#{{ .id }}" class="btn btn-sm btn-outline btn-primary">{{ .group }}</a>{{ end }}
+      </nav>
+      {{ range . }}
+      <section id="{{ .id }}" class="mt-8 scroll-mt-4">
+        <h3 class="font-serif text-2xl font-bold text-forest">{{ .group }}</h3>
+        <div class="mt-4 space-y-2">
+          {{ range .items }}
+          <details class="collapse collapse-arrow bg-white border border-forest/20">
+            <summary class="collapse-title font-bold text-forest">{{ .q }}</summary>
+            <div class="collapse-content page-content"><p>{{ .a | markdownify }}</p></div>
+          </details>
+          {{ end }}
+        </div>
+      </section>
+      {{ end }}
+      {{ end }}
+
+      {{ with .Params.press }}
+      <p class="page-content mt-10">{{ .text }} <a href="{{ .url }}" rel="noopener">{{ .title }}</a>.</p>
+      {{ end }}
+
+      {{ with .Params.contact }}
+      <section class="mt-8 rounded-box bg-white border border-forest/20 px-6 py-5">
+        <h2 class="font-serif text-xl font-bold text-forest">{{ .heading }}</h2>
+        <div class="page-content mt-2">{{ .text | markdownify }}</div>
+      </section>
+      {{ end }}
+    </div>
+  </div>
+
+  {{ partial "footer.html" . }}
+</div>
+{{ end }}
