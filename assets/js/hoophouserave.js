@@ -4,7 +4,8 @@
  * title's arches. The lattice lives in log-polar space, so every row is a hoop, each hoop is
  * a fixed ratio bigger than the one inside it, and sliding the lattice outward is an endless
  * zoom. Each triangle splits Sierpinski-fashion as it grows: the middle becomes a pane of
- * coloured glass and the three corners split again.
+ * coloured glass and the three corners split again. The whole lattice brightens a little on every
+ * beat, and its colours drift once around the colour wheel every HUE_BEATS beats.
  *
  * Without WebGL the page keeps the still CSS backdrop underneath the canvas.
  */
@@ -19,9 +20,11 @@
 
   var BPM = 122;
   var BEAT = 60 / BPM; // seconds
+  var SPEED = 0.18; // how fast the animation's clock runs; 1 is in time with the music
   var COLS = 14; // triangles around the sun in each row; keep in step with the shader
   var WRAP = COLS * 4; // rows after which the pattern repeats exactly
   var ROWS_PER_BEAT = 1 / 8; // how fast the hoops travel outward
+  var HUE_BEATS = 128; // beats for the colours to go once around the wheel (about a minute at full speed)
   var ARCH_RADIUS = 0.4; // radius of the outer arch as a share of the title's width
   var MAX_SCALE = 1.5; // canvas pixels per CSS pixel, at most
   var MAX_PIXELS = 1.8e6;
@@ -37,6 +40,7 @@
     "uniform float u_spin;", // slow turn, in lattice columns, wraps at COLS
     "uniform float u_beat;", // beats, wraps at 64
     "uniform float u_wob;", // phase of the twist, radians
+    "uniform float u_hue;", // how far the colours have drifted around the wheel, radians
 
     "const float PI = 3.14159265359;",
     "const float COLS = " + COLS + ".0;",
@@ -58,6 +62,14 @@
     "  return vec3(1.00, 0.24, 0.95);", // grow light
     "}",
 
+    // The palette, turned around the colour wheel (a rotation about the grey axis).
+    "vec3 tint(float i) {",
+    "  vec3 c = hue(i);",
+    "  vec3 k = vec3(0.57735);",
+    "  float ca = cos(u_hue);",
+    "  return max(c * ca + cross(k, c) * sin(u_hue) + k * dot(k, c) * (1.0 - ca), 0.0);",
+    "}",
+
     // Light from a strut at distance e (px) across a triangle of the given side (px).
     "float strutLight(float e, float side) {",
     "  float w = 0.55 * u_px + 0.008 * side;",
@@ -69,6 +81,9 @@
     "void main() {",
     "  vec2 p = gl_FragCoord.xy - u_sun;",
     "  float r = max(length(p), 0.5);",
+    // A slow, even breath of light: 1 on the beat, 0 between beats. It changes brightness only.
+    // Moving the lattice with it would fight the outward flow and make the flow seem to stall.
+    "  float pulse = 0.5 + 0.5 * cos(6.2832 * u_beat);",
     "  float lr = log(r / u_unit);",
     "  float th = atan(p.y, p.x);",
     "  th += 0.09 * sin(lr * 2.4 - u_wob);", // the acid wobble: the tunnel twists along its length
@@ -115,7 +130,7 @@
     // Colour: rows take turns through the palette, and a ripple of light travels outward on the beat.
     "  float ring = cell.y;",
     "  float pick = hash(vec3(path, seed * 61.0, depth));",
-    "  vec3 paneHue = hue(ring + depth + floor(pick * 2.0));",
+    "  vec3 paneHue = tint(ring + depth + floor(pick * 2.0));",
     "  float ripple = 0.5 + 0.5 * cos(PI * (cell.y + u_flow - u_beat));", // one ring every two rows, one pulse every two beats
     "  float held = smoothstep(0.55, 1.0, sin(6.2832 * (seed + pick) + u_beat * 0.3927));",
     "  float lit = clamp(0.85 * ripple * ripple * ripple + 0.6 * held, 0.0, 1.0);",
@@ -124,10 +139,10 @@
     "  float d = r / u_unit;", // distance from the sun, in arch radii
     "  float dome = mix(0.55, 1.0, smoothstep(0.95, 1.4, d));", // quieter glass behind the title
     "  vec3 night = vec3(0.071, 0.031, 0.165);",
-    "  vec3 col = mix(night, hue(ring), 0.05 + 0.07 * ripple);",
-    "  col = mix(col, paneHue * (0.10 + 0.78 * lit) * body * dome, pane);",
-    "  vec3 strutHue = mix(vec3(0.86, 1.0, 0.90), hue(ring + 1.0), 0.45);",
-    "  col += strutHue * min(strut, 1.3) * (0.34 + 0.22 * ripple);",
+    "  vec3 col = mix(night, tint(ring), 0.05 + 0.07 * ripple);",
+    "  col = mix(col, paneHue * (0.10 + 0.78 * lit) * body * dome * (1.0 + 0.12 * pulse), pane);",
+    "  vec3 strutHue = mix(vec3(0.86, 1.0, 0.90), tint(ring + 1.0), 0.45);",
+    "  col += strutHue * min(strut, 1.3) * (0.34 + 0.22 * ripple) * (1.0 + 0.10 * pulse);",
 
     // The sun at the foot of the arches, and its glow.
     "  col += vec3(1.0, 0.70, 0.08) * 0.8 * exp(-d * 2.6);",
@@ -145,7 +160,6 @@
   var last = 0;
   var frame = 0;
   var playing = false;
-  var calm = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   function compile(type, source) {
     var shader = gl.createShader(type);
@@ -179,7 +193,7 @@
     gl.enableVertexAttribArray(position);
     gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
 
-    ["u_sun", "u_unit", "u_px", "u_flow", "u_spin", "u_beat", "u_wob"].forEach(function (name) {
+    ["u_sun", "u_unit", "u_px", "u_flow", "u_spin", "u_beat", "u_wob", "u_hue"].forEach(function (name) {
       uniforms[name] = gl.getUniformLocation(program, name);
     });
     return true;
@@ -216,6 +230,7 @@
     gl.uniform1f(uniforms.u_spin, (clock * 0.02) % COLS);
     gl.uniform1f(uniforms.u_beat, beats % 64);
     gl.uniform1f(uniforms.u_wob, (clock * 0.4) % (2 * Math.PI));
+    gl.uniform1f(uniforms.u_hue, ((beats / HUE_BEATS) % 1) * 2 * Math.PI);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 
@@ -226,7 +241,7 @@
     // and the sky is only a glimmer behind the text.
     var gap = arch.getBoundingClientRect().bottom < 0 ? 30 : 15;
     if (now - last >= gap) {
-      clock += Math.min((now - last) / 1000, 0.1);
+      clock += Math.min((now - last) / 1000, 0.1) * SPEED;
       last = now;
       draw();
     }
@@ -301,5 +316,6 @@
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(still);
   window.addEventListener("load", still);
 
-  play(!calm.matches);
+  // Plays from the start for everyone, slowly; the button pauses it.
+  play(true);
 })();

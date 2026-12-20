@@ -117,7 +117,7 @@ html:root {
 }
 
 .rave-arch-core {
-  font-size: 136px;
+  font-size: 122px; /* sized so the five letters of PARTY sit clear of the inner arch */
   letter-spacing: 3px;
   stroke-width: 15px;
 }
