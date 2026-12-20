@@ -4,7 +4,7 @@
   scripts/fetch-species.mjs from iNaturalist observations inside data/property_boundary.json.
 */ -}}
 {{ $color := .Params.color | default "primary" }}
-{{ $data := site.Data.species }}
+{{ $data := hugo.Data.species }}
 <div class="min-h-screen flex flex-col">
   <div class="bg-linear-to-b from-white to-[#e3e6e7] flex-1">
     {{ partial "page-header.html" . }}

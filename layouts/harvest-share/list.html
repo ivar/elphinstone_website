@@ -4,7 +4,7 @@
   some states (teaser, sign-ups open, no places left, closed); see partials/harvest-share/show.html.
 */ -}}
 {{ define "main" }}
-{{ $d := site.Data.harvest_share }}
+{{ $d := hugo.Data.harvest_share }}
 {{ $t := (partial "harvest-share/state.html" .).tokens }}
 {{ $first := time.AsTime $d.firstPickup }}
 {{ $last := time.AsTime $d.lastPickup }}
@@ -12,7 +12,7 @@
 {{ $terms := site.GetPage "/harvest-share/terms" }}
 {{ $privacy := site.GetPage "/privacy" }}
 {{ $p := .Params }}
-{{ $field := "input w-full bg-white" }}
+{{ $field := "input w-full bg-white text-base-content" }}
 {{ $methodNames := dict "etransfer" "Interac e-transfer" "cheque" "Cheque" "cash" "Cash" }}
 {{ $inSentence := dict "etransfer" "Interac e-transfer" "cheque" "cheque" "cash" "cash" }}
 {{ $methodList := slice }}{{ range $d.payment.methods }}{{ $methodList = $methodList | append (index $inSentence .) }}{{ end }}
@@ -164,15 +164,16 @@
               <input id="rg-email" name="email" type="email" autocomplete="email" required maxlength="200" class="{{ $field }}" />
             </div>
             <div>
-              <label for="rg-phone" class="block font-bold mb-1">Phone</label>
-              <input id="rg-phone" name="phone" type="tel" autocomplete="tel" required maxlength="40" class="{{ $field }}" aria-describedby="rg-phone-help" />
-              <p id="rg-phone-help" class="mt-1 text-sm text-cream/80">A mobile number if you'd like texts.</p>
+              <label for="rg-phone" class="block font-bold mb-1">Phone <span class="font-normal">(optional)</span></label>
+              <input id="rg-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="40" placeholder="604-555-0123" class="{{ $field }}" aria-describedby="rg-phone-help" />
+              <p id="rg-phone-help" class="mt-1 text-sm text-cream/80">10 digits, typed any way you like. Needed only if you'd like text reminders.</p>
             </div>
             <fieldset>
-              <legend class="font-bold mb-1">How should we remind you about pickups and keep you posted?</legend>
+              <legend class="font-bold mb-1">Pickup reminders and farm updates (optional)</legend>
               <label class="flex items-center gap-3 py-1"><input type="checkbox" name="notify_email" value="yes" checked class="checkbox checkbox-accent bg-white" /> By email</label>
               <label class="flex items-start gap-3 py-1"><input type="checkbox" name="notify_sms" value="yes" class="checkbox checkbox-accent bg-white mt-1" />
                 <span>By text message <span class="block text-sm text-cream/80">Usual message rates apply. Reply STOP to any text to stop them.</span></span></label>
+              <p class="mt-1 text-sm text-cream/80">Untick both if you'd rather not get reminders. We will still email your sign-up confirmation and payment details.</p>
             </fieldset>
             <fieldset>
               <legend class="font-bold mb-1">Choose your share</legend>

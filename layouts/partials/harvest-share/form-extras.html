@@ -1,6 +1,4 @@
-{{- /* The end of every Harvest Share form: optional farm news, a trap for bots, and the privacy line. Expects dict "id" (prefix for field ids) and "privacy" (the privacy page, if there is one). */ -}}
-<label class="flex items-start gap-3"><input type="checkbox" name="news" value="yes" class="checkbox checkbox-accent bg-white mt-1" />
-  <span>Also send me occasional farm news. (optional)</span></label>
+{{- /* The end of every Harvest Share form: a trap for bots and the privacy line. Expects dict "id" (prefix for field ids) and "privacy" (the privacy page, if there is one). */ -}}
 {{/* People never see this field; a form that arrives with it filled in came from a bot. */}}
 <div class="hidden" aria-hidden="true">
   <label for="{{ .id }}-website">Leave this empty</label>

@@ -143,7 +143,7 @@ Until email or texts are set up, every message is still recorded on the admin pa
 `https://elphinstone.farm/admin/harvest-share` (any user name, the `ADMIN_PASSWORD`):
 
 - **Members:** places left, boxes at the next pickup, money received and outstanding; every member with contact details, reminder choices, price, paid and balance; the waitlist with a "Give a place" button; CSV downloads of members and payments.
-- **A member's page:** record a payment (any amount, any number of times; cash, cheque, e-transfer or other; with a reference such as a cheque number; a negative amount for a refund) and optionally send a receipt; void a payment entered by mistake; edit their details, share, pickup group and price; cancel; send them an email or text; see every message to and from them.
+- **A member's page:** record a payment (any amount, any number of times; cash, cheque, e-transfer or other; with a reference such as a cheque number; a negative amount for a refund) and optionally send a receipt; void a payment entered by mistake; edit their details, pickup group and price (the share itself can't be changed for now); cancel; send them an email or text; see every message to and from them.
 - **Add a member:** for sign-ups in person or by phone.
 - **Pickup lists:** who collects on each date, with phone numbers and anything owing, ready to print.
 - **Messages:** send an email and/or text now to all members, one share, one pickup group, everyone picking up next, everyone with a balance owing, or the waitlist (`{first_name}`, `{name}`, `{share}`, `{balance}` are filled in for each person); see texts people have sent to the farm's number, and every message sent.

@@ -9,8 +9,8 @@
 
   var ERRORS = {
     details: "Please check your name and email address, and choose a share.",
-    phone: "We couldn't read that phone number. Please use a 10-digit number, or + and the country code.",
-    notify: "Please choose email, text messages or both, so we can remind you about pickups.",
+    phone: "We couldn't read that phone number. Please enter all 10 digits, for example 604-555-0123.",
+    "sms-phone": "Please add a mobile number to get text reminders, or untick text messages.",
     terms: "Please accept the membership terms to continue.",
     "already-registered": "You have already signed up for that share with this email address. Check your inbox for our email, or write to us if something looks wrong.",
     closed: "Sign-ups aren't open right now.",
@@ -118,6 +118,38 @@
       form.addEventListener("change", function () {
         summarise(form);
       });
+      // The phone number: optional, but if anything is typed it has to have 10 digits, and text
+      // reminders need one. Brackets, spaces, dashes and a leading 1 are all fine; a complete number
+      // is tidied to 604-555-0123. The server checks the same things.
+      var phone = form.querySelector('input[name="phone"]');
+      var texts = form.querySelector('input[name="notify_sms"]');
+      if (phone) {
+        var tenDigits = function () {
+          var digits = phone.value.replace(/\D/g, "");
+          if (digits.length === 11 && digits.charAt(0) === "1") digits = digits.slice(1);
+          return digits.length === 10 ? digits : null;
+        };
+        var checkPhone = function () {
+          var typed = phone.value.trim() !== "";
+          var wantsTexts = !!(texts && texts.checked);
+          phone.required = wantsTexts;
+          phone.setCustomValidity(
+            typed && !tenDigits()
+              ? "Please enter all 10 digits of the phone number, for example 604-555-0123."
+              : !typed && wantsTexts
+                ? "Please add a mobile number to get text reminders, or untick text messages."
+                : "",
+          );
+        };
+        phone.addEventListener("input", checkPhone);
+        phone.addEventListener("blur", function () {
+          var digits = tenDigits();
+          if (digits) phone.value = digits.slice(0, 3) + "-" + digits.slice(3, 6) + "-" + digits.slice(6);
+          checkPhone();
+        });
+        if (texts) texts.addEventListener("change", checkPhone);
+        checkPhone();
+      }
       form.addEventListener("submit", function () {
         // One click is enough; stops a double sign-up.
         var button = form.querySelector("[data-hs-submit]");

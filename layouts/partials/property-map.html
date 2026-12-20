@@ -42,7 +42,7 @@
   {{ end }}
 
   {{/* Boundary outline in image pixels. */}}
-  {{ range $i, $p := index site.Data.property_boundary.geometry.coordinates 0 }}
+  {{ range $i, $p := index hugo.Data.property_boundary.geometry.coordinates 0 }}
     {{ $x := mul $w (div (sub (index $p 0) $west) (sub $east $west)) }}
     {{ $y := mul $h (div (sub $north (index $p 1)) (sub $north $south)) }}
     {{ $outline = printf "%s%s%.1f %.1f" $outline (cond (eq $i 0) "M" "L") $x $y }}

@@ -1,6 +1,6 @@
 {
   "season": 2027,
-  "state": "teaser",
+  "state": "auto",
   "firstPickup": "2027-04-08",
   "lastPickup": "2027-09-30",
   "balanceDue": "2027-03-15",
@@ -28,7 +28,7 @@
     "instalments": true,
     "depositPercent": 50,
     "firstPaymentDays": 7,
-    "etransferEmail": "",
+    "etransferEmail": "info@elphinstone.farm",
     "chequePayableTo": "Elphinstone Farm"
   },
   "reminders": {

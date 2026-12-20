@@ -16,6 +16,7 @@
     "@tailwindcss/cli": "^4.1.18",
     "concurrently": "^9.1.2",
     "daisyui": "^5.5.18",
-    "tailwindcss": "^4.1.18"
+    "tailwindcss": "^4.1.18",
+    "wrangler": "^4.176.0"
   }
 }

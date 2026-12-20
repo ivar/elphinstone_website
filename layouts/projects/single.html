@@ -3,11 +3,11 @@
 {{ $updates := sort (.Params.updates | default slice) "date" "desc" }}
 {{/* Open tasks from our task tracker (data/tasks.json, see scripts/fetch-tasks.mjs). */}}
 {{ $tasks := slice }}
-{{ with site.Data.tasks }}{{ $tasks = index . $.File.ContentBaseName | default slice }}{{ end }}
+{{ with hugo.Data.tasks }}{{ $tasks = index . $.File.ContentBaseName | default slice }}{{ end }}
 {{ $tasksShown := 6 }}
 {{/* Links saved in our Semble collections (data/bookmarks.json, see scripts/fetch-bookmarks.mjs). */}}
 {{ $bookmarks := slice }}
-{{ with site.Data.bookmarks }}{{ $bookmarks = index . $.File.ContentBaseName | default slice }}{{ end }}
+{{ with hugo.Data.bookmarks }}{{ $bookmarks = index . $.File.ContentBaseName | default slice }}{{ end }}
 {{ $bookmarksShown := 5 }}
 <div class="min-h-screen flex flex-col">
   <div class="bg-linear-to-b from-white to-[#e3e6e7] flex-1">

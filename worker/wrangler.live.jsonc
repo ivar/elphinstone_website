@@ -18,7 +18,7 @@
     {
       "binding": "DB",
       "database_name": "harvest-share",
-      "database_id": "REPLACE_WITH_D1_DATABASE_ID"
+      "database_id": "91f9f7d7-aff2-433f-b69f-69748abf9681"
     }
   ],
   // Every minute: send queued emails and texts, and queue pickup reminders when they are due.

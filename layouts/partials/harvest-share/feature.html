@@ -2,7 +2,7 @@
   Home page feature for the Harvest Share. Its wording follows the page state: teaser, sign-ups
   open, then waitlist once every box is spoken for.
 */ -}}
-{{ $d := site.Data.harvest_share }}
+{{ $d := hugo.Data.harvest_share }}
 {{ $t := (partial "harvest-share/state.html" .).tokens }}
 {{ if not (in $t "closed") }}
 <a href="/harvest-share/" class="group block rounded-box bg-forest text-cream shadow-md px-6 py-6 max-w-3xl mx-auto transition hover:shadow-xl hover:-translate-y-0.5">

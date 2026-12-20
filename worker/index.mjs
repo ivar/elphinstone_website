@@ -78,15 +78,18 @@ export function localNow(ms) {
   return { date: `${parts.year}-${parts.month}-${parts.day}`, hour: Number(parts.hour) };
 }
 
-// A phone number in the +16045551234 form texts need. North American numbers can be typed any
-// way; others need their country code with a leading +. Returns null if it can't be read.
+// A phone number in the +16045551234 form texts need. Takes a 10-digit North American number typed
+// any way (brackets, dashes, dots, spaces, a leading 1 or +1). Returns null for anything else.
 export function toE164(raw) {
-  const text = String(raw ?? "").trim();
-  const digits = text.replace(/\D/g, "");
-  if (text.startsWith("+")) return digits.length >= 8 && digits.length <= 15 ? "+" + digits : null;
-  if (digits.length === 10) return "+1" + digits;
-  if (digits.length === 11 && digits[0] === "1") return "+" + digits;
-  return null;
+  let digits = String(raw ?? "").replace(/\D/g, "");
+  if (digits.length === 11 && digits[0] === "1") digits = digits.slice(1);
+  return digits.length === 10 ? "+1" + digits : null;
+}
+
+// A readable number as 604-555-1234, however it was typed.
+export function tidyPhone(raw) {
+  const e164 = toE164(raw);
+  return e164 ? `${e164.slice(2, 5)}-${e164.slice(5, 8)}-${e164.slice(8)}` : String(raw ?? "").trim();
 }
 
 // Builds numbered SQL parameters: p(value) returns "?N" and remembers the value.
@@ -494,12 +497,13 @@ function readMemberForm(form, now) {
     share,
     payment_plan: form.get("plan") === "instalments" && config.payment.instalments ? "instalments" : "full",
     preferred_method: config.payment.methods.includes(form.get("method")) ? form.get("method") : null,
-    news_opt_in: form.get("news") ? 1 : 0,
   };
+  // The phone number is optional, but one that was typed has to be readable, and texts need one.
   member.phone_e164 = toE164(member.phone);
   if (!member.first_name || !member.last_name || !validEmail(member.email) || !shareKeys.includes(share)) return { error: "details" };
-  if (!member.phone_e164) return { error: "phone" };
-  if (!member.notify_email && !member.notify_sms) return { error: "notify" };
+  if (member.phone && !member.phone_e164) return { error: "phone" };
+  if (member.notify_sms && !member.phone_e164) return { error: "sms-phone" };
+  member.phone = tidyPhone(member.phone);
   return { member };
 }
 
@@ -508,13 +512,13 @@ async function insertMember(db, member, { source, now, termsAccepted }) {
   await db
     .prepare(
       `INSERT INTO members (id, season, first_name, last_name, email, phone, phone_e164, notify_email, notify_sms, share, status, price,
-         payment_plan, preferred_method, news_opt_in, notes, source, terms_accepted_at, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'waitlist', ?, ?, ?, ?, ?, ?, ?, ?)`,
+         payment_plan, preferred_method, notes, source, terms_accepted_at, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'waitlist', ?, ?, ?, ?, ?, ?, ?)`,
     )
     .bind(
       id, SEASON, member.first_name, member.last_name, member.email, member.phone, member.phone_e164, member.notify_email, member.notify_sms,
       member.share, member.price ?? Math.round(config.shares[member.share].price * 100), member.payment_plan, member.preferred_method,
-      member.news_opt_in, member.notes ?? null, source, termsAccepted ? now : null, now,
+      member.notes ?? null, source, termsAccepted ? now : null, now,
     )
     .run();
   return id;
@@ -703,21 +707,26 @@ const select = (name, options, current) =>
   `<select name="${name}" id="${name}">${options.map(([value, label]) => `<option value="${e(value)}"${value === current ? " selected" : ""}>${e(label)}</option>`).join("")}</select>`;
 const methodOptions = (allowOther) => Object.entries(METHODS).filter(([k]) => allowOther || k !== "other");
 
-function memberFields(m = {}) {
+// The fields of the add and edit forms. With lockShare the share is shown but can't be changed
+// (the edit form, for now); the server ignores a changed share on an edit as well.
+function memberFields(m = {}, { lockShare = false } = {}) {
   return `<div class="grid">
   <label>First name <input type="text" name="first_name" required maxlength="80" value="${e(m.first_name)}"></label>
   <label>Last name <input type="text" name="last_name" required maxlength="80" value="${e(m.last_name)}"></label>
   <label>Email <input type="email" name="email" required maxlength="200" value="${e(m.email)}"></label>
-  <label>Phone <input type="tel" name="phone" required maxlength="40" value="${e(m.phone)}"></label>
+  <label>Phone (optional) <input type="tel" name="phone" maxlength="40" placeholder="604-555-0123" value="${e(m.phone)}"></label>
   </div>
   <fieldset><legend>Reminders and messages</legend>${checkbox("notify_email", "By email", m.notify_email ?? 1)}${checkbox("notify_sms", "By text", m.notify_sms)}</fieldset>
   <div class="grid">
-  <label>Share ${select("share", shareKeys.map((k) => [k, `${shareName(k)} (${config.shares[k].frequency})`]), m.share)}</label>
+  ${
+    lockShare
+      ? `<label>Share <input type="text" value="${e(`${shareName(m.share)} (${config.shares[m.share].frequency})`)}" disabled><input type="hidden" name="share" value="${e(m.share)}"></label>`
+      : `<label>Share ${select("share", shareKeys.map((k) => [k, `${shareName(k)} (${config.shares[k].frequency})`]), m.share)}</label>`
+  }
   <label>Pickup group (every-other-week shares) ${select("group", [["", "Whichever has room"], ["A", "Group A (starts " + shortDate(pickupDates()[0]) + ")"], ["B", "Group B (starts " + shortDate(pickupDates()[1] ?? pickupDates()[0]) + ")"]], m.pickup_group ?? "")}</label>
   <label>Payment plan ${select("plan", [["full", "In full"], ...(config.payment.instalments ? [["instalments", `${config.payment.depositPercent}% now, balance by ${shortDate(config.balanceDue)}`]] : [])], m.payment_plan)}</label>
   <label>Paying by ${select("method", [["", "Not said"], ...config.payment.methods.map((k) => [k, METHODS[k]])], m.preferred_method ?? "")}</label>
   </div>
-  ${checkbox("news", "Wants occasional farm news", m.news_opt_in)}
   <label>Notes (for the farm only)<textarea name="notes" maxlength="2000">${e(m.notes)}</textarea></label>`;
 }
 
@@ -745,11 +754,12 @@ async function dashboard(request, env) {
     const left = owing(m);
     return `<tr><td><a href="${ADMIN}/member?id=${e(m.id)}">${e(m.last_name)}, ${e(m.first_name)}</a></td>
       <td>${e(shareName(m.share))}${m.pickup_group ? ` <span class="tag">${m.pickup_group}</span>` : ""}</td>
-      <td><a href="mailto:${e(m.email)}">${e(m.email)}</a><br><a href="tel:${e(m.phone_e164 ?? m.phone)}">${e(m.phone)}</a></td>
+      <td><a href="mailto:${e(m.email)}">${e(m.email)}</a>${m.phone ? `<br><a href="tel:${e(m.phone_e164 ?? m.phone)}">${e(m.phone)}</a>` : ""}</td>
       <td>${[m.notify_email ? "Email" : "", m.notify_sms ? "Text" : ""].filter(Boolean).join(", ") || '<span class="no">none</span>'}</td>
       <td class="num">${dollars(m.price)}</td><td class="num">${dollars(m.paid)}</td>
       <td class="num">${left > 0 ? `<span class="tag owing">${dollars(left)}</span>` : '<span class="tag paid">paid</span>'}</td>
-      <td>${e(m.preferred_method ? METHODS[m.preferred_method] : "")}${m.payment_plan === "instalments" ? "<br><small>instalments</small>" : ""}</td></tr>`;
+      <td>${e(m.preferred_method ? METHODS[m.preferred_method] : "")}${m.payment_plan === "instalments" ? "<br><small>instalments</small>" : ""}</td>
+      <td><a href="${ADMIN}/member?id=${e(m.id)}#payments">Record payment</a><br><a href="${ADMIN}/member?id=${e(m.id)}#edit">Edit</a></td></tr>`;
   };
 
   return layout(
@@ -767,8 +777,8 @@ async function dashboard(request, env) {
 
 <h2>Members (${active.length})</h2>
 <p><a href="${ADMIN}/new">Add a member</a> · <a href="${ADMIN}/export.csv?what=members">Download members (CSV)</a> · <a href="${ADMIN}/export.csv?what=payments">Download payments (CSV)</a></p>
-<div class="scroll"><table><tr><th>Name</th><th>Share</th><th>Contact</th><th>Reminders</th><th class="num">Price</th><th class="num">Paid</th><th class="num">Balance</th><th>Paying by</th></tr>
-${active.map(row).join("") || `<tr><td colspan="8">Nobody yet.</td></tr>`}</table></div>
+<div class="scroll"><table><tr><th>Name</th><th>Share</th><th>Contact</th><th>Reminders</th><th class="num">Price</th><th class="num">Paid</th><th class="num">Balance</th><th>Paying by</th><th></th></tr>
+${active.map(row).join("") || `<tr><td colspan="9">Nobody yet.</td></tr>`}</table></div>
 
 <h2>Waitlist (${waiting.length})</h2>
 <div class="scroll"><table><tr><th>Name</th><th>Wants</th><th>Contact</th><th>Joined</th><th></th></tr>
@@ -810,9 +820,9 @@ async function memberPage(request, env) {
     fullName(m),
     `<h1>${e(fullName(m))} <span class="tag">${statusText}</span></h1>
 <p>${e(shareLabel(m))} · ${dollars(m.price)} · paid ${dollars(m.paid)} · ${left > 0 ? `<strong class="no">${dollars(left)} owing</strong>` : '<strong class="yes">paid in full</strong>'} · joined ${e(stamp(m.created_at))} (${m.source === "admin" ? "added here" : "website"})</p>
-${m.phone_e164 ? "" : '<p class="note warn">This phone number can\'t receive texts as written. Use a 10-digit number, or + and the country code.</p>'}
+${m.phone_e164 || !m.phone ? "" : '<p class="note warn">This phone number can\'t receive texts as written. It needs all 10 digits.</p>'}
 
-<h2>Payments</h2>
+<h2 id="payments">Payments</h2>
 <div class="scroll"><table><tr><th>Received</th><th class="num">Amount</th><th>Method</th><th>Reference</th><th>Note</th><th></th></tr>
 ${
   payments
@@ -834,11 +844,11 @@ ${
 ${checkbox("receipt", "Send a receipt (by the member's chosen email/text)", true)}
 <button>Record payment</button> <small>For a refund, enter a negative amount.</small></fieldset></form>
 
-<h2>Details</h2>
+<h2 id="edit">Edit details</h2>
 <form method="post" action="${ADMIN}/action">${hidden}<input type="hidden" name="action" value="update">
-${memberFields(m)}
+${memberFields(m, { lockShare: true })}
 <label>Season price ($) <input type="text" name="price" inputmode="decimal" value="${(m.price / 100).toFixed(2).replace(/\.00$/, "")}"></label>
-<button>Save changes</button> <small>A change of share or group is only saved if the boxes allow it.</small></form>
+<button>Save changes</button> <small>The share is fixed. A change of pickup group is only saved if the boxes allow it.</small></form>
 
 <h2>Membership</h2>
 ${
@@ -850,7 +860,7 @@ ${
 
 <h2>Send ${e(m.first_name)} a message</h2>
 <form method="post" action="${ADMIN}/action" onsubmit="return confirm('Send this now?')">${hidden}<input type="hidden" name="action" value="send"><input type="hidden" name="audience" value="member:${e(m.id)}"><input type="hidden" name="send_id" value="${crypto.randomUUID()}">
-${checkbox("channel_email", `Email (${e(m.email)})`, m.notify_email)}${checkbox("channel_sms", `Text (${e(m.phone)})`, m.notify_sms && m.phone_e164)}
+${checkbox("channel_email", `Email (${e(m.email)})`, m.notify_email)}${checkbox("channel_sms", `Text (${e(m.phone || "no phone number")})`, m.notify_sms && m.phone_e164)}
 <label>Email subject <input type="text" name="subject" maxlength="150" style="width:100%"></label>
 <label>Message <textarea name="body" required maxlength="1600" data-count></textarea></label><small data-counter></small>
 <p><button>Send now</button></p></form>
@@ -1002,8 +1012,8 @@ async function adminExport(request, env) {
   const members = await allMembers(db);
   return csv(
     [
-      ["Status", "First name", "Last name", "Email", "Phone", "Email reminders", "Text reminders", "Share", "Pickup group", "Price", "Paid", "Balance", "Payment plan", "Paying by", "Farm news", "Notes", "Joined", "Source"],
-      ...members.map((m) => [m.status, m.first_name, m.last_name, m.email, m.phone, m.notify_email ? "yes" : "no", m.notify_sms ? "yes" : "no", shareName(m.share), m.pickup_group, (m.price / 100).toFixed(2), (m.paid / 100).toFixed(2), (owing(m) / 100).toFixed(2), m.payment_plan, m.preferred_method ? METHODS[m.preferred_method] : "", m.news_opt_in ? "yes" : "no", m.notes, stamp(m.created_at), m.source]),
+      ["Status", "First name", "Last name", "Email", "Phone", "Email reminders", "Text reminders", "Share", "Pickup group", "Price", "Paid", "Balance", "Payment plan", "Paying by", "Notes", "Joined", "Source"],
+      ...members.map((m) => [m.status, m.first_name, m.last_name, m.email, m.phone, m.notify_email ? "yes" : "no", m.notify_sms ? "yes" : "no", shareName(m.share), m.pickup_group, (m.price / 100).toFixed(2), (m.paid / 100).toFixed(2), (owing(m) / 100).toFixed(2), m.payment_plan, m.preferred_method ? METHODS[m.preferred_method] : "", m.notes, stamp(m.created_at), m.source]),
     ],
     `harvest-share-${SEASON}-members.csv`,
   );
@@ -1021,7 +1031,7 @@ async function adminAction(request, env, ctx) {
 
   if (action === "add") {
     const { member, error } = readMemberForm(form, now);
-    if (error) return redirect(request, `${ADMIN}/new`, { note: { details: "Please fill in the name, a valid email and the share.", phone: "That phone number couldn't be read. Use 10 digits, or + and the country code.", notify: "Choose email, text or both." }[error] });
+    if (error) return redirect(request, `${ADMIN}/new`, { note: { details: "Please fill in the name, a valid email and the share.", phone: "That phone number couldn't be read. It needs all 10 digits.", "sms-phone": "Texts need a phone number. Add one, or untick text reminders." }[error] });
     member.notes = cleanText(form.get("notes"));
     const newId = await insertMember(db, member, { source: "admin", now, termsAccepted: false });
     const group = isAlternate(member.share) && ["A", "B"].includes(form.get("group")) ? form.get("group") : null;
@@ -1039,16 +1049,17 @@ async function adminAction(request, env, ctx) {
   if (!m && action !== "send") return back("No such member.", ADMIN);
 
   if (action === "update") {
+    form.set("share", m.share); // the share can't be changed on an edit, whatever the form says
     const { member, error } = readMemberForm(form, now);
-    if (error) return back({ details: "Please fill in the name, a valid email and the share.", phone: "That phone number couldn't be read. Use 10 digits, or + and the country code.", notify: "Choose email, text or both." }[error]);
+    if (error) return back({ details: "Please fill in the name, a valid email and the share.", phone: "That phone number couldn't be read. It needs all 10 digits.", "sms-phone": "Texts need a phone number. Add one, or untick text reminders." }[error]);
     const price = toCents(form.get("price"));
     await db
       .prepare(
         `UPDATE members SET first_name = ?, last_name = ?, email = ?, phone = ?, phone_e164 = ?, notify_email = ?, notify_sms = ?, payment_plan = ?,
-           preferred_method = ?, news_opt_in = ?, notes = ?, price = ? WHERE id = ?`,
+           preferred_method = ?, notes = ?, price = ? WHERE id = ?`,
       )
       .bind(member.first_name, member.last_name, member.email, member.phone, member.phone_e164, member.notify_email, member.notify_sms, member.payment_plan,
-        member.preferred_method, member.news_opt_in, cleanText(form.get("notes")), Number.isFinite(price) && price >= 0 ? price : m.price, id)
+        member.preferred_method, cleanText(form.get("notes")), Number.isFinite(price) && price >= 0 ? price : m.price, id)
       .run();
     const group = isAlternate(member.share) && ["A", "B"].includes(form.get("group")) ? form.get("group") : null;
     const moving = member.share !== m.share || (isAlternate(member.share) && group && group !== m.pickup_group);

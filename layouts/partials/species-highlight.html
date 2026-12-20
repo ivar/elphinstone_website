@@ -3,7 +3,7 @@
   data/species.json and one photo from each of the first few groups.
 */ -}}
 {{ $page := site.GetPage "/projects/species" }}
-{{ $data := site.Data.species }}
+{{ $data := hugo.Data.species }}
 {{ if and $page $data }}
   {{/* One community-confirmed species with a photo per group, for variety. */}}
   {{ $picks := slice }}

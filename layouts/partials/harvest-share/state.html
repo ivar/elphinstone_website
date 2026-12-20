@@ -5,7 +5,7 @@
   corrects both from the live numbers (static/js/harvest-share.js), so a share whose places have
   all gone since the build shows the waitlist.
 */ -}}
-{{ $d := site.Data.harvest_share }}
+{{ $d := hugo.Data.harvest_share }}
 {{ $state := $d.state }}
 {{ if not (in (slice "teaser" "open" "closed") $state) }}
   {{ $state = "open" }}

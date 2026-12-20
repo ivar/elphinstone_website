@@ -12,7 +12,7 @@ CREATE TABLE IF NOT EXISTS members (
   first_name       TEXT NOT NULL,
   last_name        TEXT NOT NULL,
   email            TEXT NOT NULL,
-  phone            TEXT NOT NULL,           -- as the member typed it
+  phone            TEXT NOT NULL,           -- 604-555-1234; '' if none given
   phone_e164       TEXT,                    -- +16045551234, for texts; NULL if it couldn't be read
   notify_email     INTEGER NOT NULL DEFAULT 1,
   notify_sms       INTEGER NOT NULL DEFAULT 0,
@@ -22,7 +22,6 @@ CREATE TABLE IF NOT EXISTS members (
   price            INTEGER NOT NULL,        -- season price in cents; can be changed on the admin page
   payment_plan     TEXT NOT NULL DEFAULT 'full' CHECK (payment_plan IN ('full', 'instalments')),
   preferred_method TEXT,                    -- etransfer | cheque | cash, as chosen on the form
-  news_opt_in      INTEGER NOT NULL DEFAULT 0,
   notes            TEXT,                    -- for the farm only
   source           TEXT NOT NULL DEFAULT 'web', -- web | admin
   terms_accepted_at INTEGER,
